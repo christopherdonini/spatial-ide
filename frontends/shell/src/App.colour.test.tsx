@@ -317,7 +317,11 @@ describe("App: Colour by (milestone 4 PR B), through the real App", () => {
     expect(typeof drawnFill(), "the drawn fill under the match, a colour per feature").toBe("function");
     expect([...container.querySelectorAll(".style-legend-label")].length, "the legend under the match").toBe(4);
     const before = mocks.recorded.length;
-    await open("C:/data/b.parquet");
+    // Over a change that is not saved in a project: the app asks first, and "Open anyway" is pressed.
+    let done!: Promise<unknown>;
+    await act(async () => void (done = window.__SPATIAL_E2E__!.openPath!("C:/data/b.parquet")));
+    click(q(".open-over-changes-go"));
+    await act(async () => void (await done));
     await flush();
     const second = mocks.canvas.props!.dataset;
     expect(second, "the canvas draws the second file").not.toBe(mocks.recorded[0].dataset);

@@ -27,6 +27,7 @@ import { useEffect, useRef, useState } from "react";
 import { describeOpened, type AdmissionOutcome, type Admitted } from "../admission/admitDataset";
 import { isOpenInFlight, OPEN_LIVENESS_DELAY_MS, openCancelKey, openLivenessText, requestOpenCancel, runAdmitPath, type State } from "../admission/AdmissionPanel";
 import { formatRefusal, type FormattedRefusal } from "../admission/formatRefusal";
+import { useOpenHolder, type OpenPlace } from "../admission/openPlace";
 import RefusalBlock from "../admission/RefusalBlock";
 import { logSessionEvent } from "../diagnostics/log";
 import { cancel, discardRecoverable, listRecoverable, recoverSession, SkpCallError } from "../skp/client";
@@ -136,7 +137,12 @@ function entryOf(item: RecoverableRecord, project: boolean, formatTime: (date: D
 interface Props {
   /** The open a reopen returned, for that project's record; `null` for the sessions an earlier run left. */
   projectDataset: string | null;
-  confirmOpen: () => Promise<boolean>;
+  /** Whether the open of `run` (the start offer's Recover) may go on: `App` asks what it has to ask and takes the place for the run. */
+  confirmOpen: (run: string) => Promise<boolean>;
+  /** The one place an open holds (`openPlace.ts`), given to the start offer alone: a project's Recover is no part of it. */
+  openPlace?: OpenPlace;
+  /** Answers no to the question that stands for `run`: a Discard in the list whose own Recover asked. */
+  dropOpen?: (run: string) => void;
   /** A recover's result: the admission it made (`null` for a project's record), what to apply, and the open the recover was asked for (`projectDataset`; `null` for the start offer). */
   onRecovered: (admitted: Admitted | null, recovery: Recovery, fileName: string, askedFor: string | null) => void;
   /** Whether an open is in flight elsewhere on the page (`App` gives it for the project's offer): Recover is not enabled while it is. Read only when `projectDataset !== null`. */
@@ -148,12 +154,15 @@ interface Props {
 
 const defaultTime = (date: Date, options: Intl.DateTimeFormatOptions): string => date.toLocaleString(undefined, options);
 
-export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered, openInFlight, onOpenInFlightChange, formatTime = defaultTime }: Props) {
+export default function RecoveryOffer({ projectDataset, confirmOpen, openPlace, dropOpen, onRecovered, openInFlight, onOpenInFlightChange, formatTime = defaultTime }: Props) {
   const [listed, setListed] = useState<{ entries: Entry[]; more: boolean } | null>(null);
   const [state, setState] = useState<State>({ kind: "idle", note: null });
   const [shown, setShown] = useState<FormattedRefusal | null>(null);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState(false);
+  const panelHolds = useOpenHolder(openPlace) === "panel";
+  /** The run of this list's Recover while its open is being asked about. */
+  const askingRef = useRef<string | null>(null);
   // The dataset whose refused list this offer has logged: strict mode runs the effect below twice for one offer, and the two calls write one line between them.
   const logged = useRef<string | null | undefined>(undefined);
 
@@ -200,6 +209,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
   async function recover(entry: Entry, height: number): Promise<void> {
     setShown(null);
     if (projectDataset !== null) {
+      // Not looked at here: an open that begins while this Recover is in flight. Its steps can then be lost unasked.
       if (openInFlight) return;
       // A failure that is not a typed refusal (the page cannot reach the host) is rethrown by `admitRecovered` and leaves `busy` set, so this offer stays busy. Nothing here corrects that: what the shell does with such a failure is one question for every panel, the plan node `shell-failure-that-is-not-a-typed-refusal` (ADV-2026-11-28-17 item 4).
       setBusy(true);
@@ -223,7 +233,15 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
       onAdmitted: (admitted) => {
         if (recovery !== null) onRecovered(admitted, recovery, entry.file, null);
       },
-      confirmOpen,
+      confirmOpen: async (run) => {
+        askingRef.current = run;
+        try {
+          return await confirmOpen(run);
+        } finally {
+          if (askingRef.current === run) askingRef.current = null;
+        }
+      },
+      releaseOpen: openPlace?.settle,
       makeCancelKey: newCancelKey,
     });
     if (outcome?.kind === "admitted") answer(entry.record, RECOVERED_TEXT, height);
@@ -231,6 +249,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
 
   async function discard(entry: Entry, height: number): Promise<void> {
     setShown(null);
+    if (askingRef.current !== null) dropOpen?.(askingRef.current);
     // A failure that is not a typed refusal is rethrown by `discardEntry` and leaves `busy` set, so this offer stays busy. Nothing here corrects that: the plan node `shell-failure-that-is-not-a-typed-refusal` takes it for every panel (ADV-2026-11-28-17 item 4).
     setBusy(true);
     const refusal = await discardEntry(entry.record);
@@ -254,7 +273,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
             <span className="recovery-entry-text">{entry.text}</span>
             {entry.answered !== undefined && <div className="recovery-answered">{entry.answered.text}</div>}
             {entry.answered === undefined && entry.recoverable && (
-              <button type="button" className="recovery-recover" disabled={!idle || (projectDataset !== null && openInFlight)} onClick={(event) => void recover(entry, heightOf(event.currentTarget))}>
+              <button type="button" className="recovery-recover" disabled={!idle || panelHolds || (projectDataset !== null && openInFlight)} onClick={(event) => void recover(entry, heightOf(event.currentTarget))}>
                 {RECOVER_LABEL}
               </button>
             )}
@@ -268,7 +287,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
       </ul>
       {listed.more && <p className="recovery-more">{MORE_TEXT}</p>}
       {key !== null && (
-        <button type="button" className="recovery-cancel" onClick={() => requestOpenCancel(state, (cancelKey) => cancel(cancelKey))}>
+        <button type="button" className="recovery-cancel" onClick={() => requestOpenCancel(state, (cancelKey) => (openPlace?.cancel(cancelKey), cancel(cancelKey)))}>
           {CANCEL_LABEL}
         </button>
       )}

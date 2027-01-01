@@ -49,7 +49,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-import { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT, startedSuiteEnv } from "./lib.mjs";
+import { attachOrLaunch, attachConsole, waitForSettle, openOverChanges, CDP_PORT, startedSuiteEnv } from "./lib.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHELL_DIR = join(HERE, "..");
@@ -852,7 +852,8 @@ async function stepGroup(page, consoleHandle) {
  * under the swap of the two counts (M-11 of the Console form, governance/forms/frontends/CONSOLE-STREAM-LANE-PREREGISTRATION.md) it passes whenever the other ring has also dropped entries by now.
  */
 async function stepLabel(page, consoleHandle) {
-  const outcome = await callOpenPath(page, FIXTURE_SMALL);
+  // Opens over changes: the fill colour is still unsaved, since COPYTRUNC''s open is refused.
+  const outcome = await openOverChanges(page, FIXTURE_SMALL);
   if (outcome.kind !== "admitted") throw new Error(`LABEL': openPath(${FIXTURE_SMALL}) returned ${JSON.stringify(outcome)}, expected {kind:"admitted"}`);
   await waitForSettle(() => consoleHandle.renderTrace(), { quietMs: 3000, timeoutMs: 45_000 });
   const label = await readConsoleLabel(page);
@@ -1109,7 +1110,8 @@ async function stepCopytrunc(page) {
   }
 
   const crsAssertion = { identifier: "TEST:COPYTRUNC-NEAR-CAP", definitionJson: padded };
-  await callOpenPath(page, FIXTURE_SMALL, { crsAssertion }); // outcome irrelevant -- recorded pre-await regardless
+  // Opens over changes: CLASSC' and GROUP' set the fill colour, so the app asks first.
+  await openOverChanges(page, FIXTURE_SMALL, { opts: { crsAssertion } }); // outcome irrelevant -- recorded pre-await regardless
 
   const entries = await readClassAEntries(page);
   const openEntries = entries.filter((e) => e.header === "open_dataset");

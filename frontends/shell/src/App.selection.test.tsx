@@ -237,7 +237,7 @@ const sessionOf = (n: number) => `sr_${n.toString(16).padStart(32, "0")}`;
 const box = (xmin: number, ymin: number, xmax: number, ymax: number) => ({ xmin, ymin, xmax, ymax });
 const pick = (id: bigint) => ({ streamHandle: "st_1", batchSeq: 0, id, anchor: null });
 /** The class-C rows milestone 2 records (section 2.6). */
-const MILESTONE_ROWS = new Set(["tool.set", "selection.change", "selection.clear", "selection.zoomTo", "feature.inspect", "feature.pin", "dataset.openDuringExport"]);
+const MILESTONE_ROWS = new Set(["tool.set", "selection.change", "selection.clear", "selection.zoomTo", "feature.inspect", "feature.pin", "dataset.openDuringExport", "dataset.openOverChanges"]);
 
 describe("App: tools, the click, the selection and the inspection (milestone 2, phase B), through the real App", () => {
   let container: HTMLDivElement;

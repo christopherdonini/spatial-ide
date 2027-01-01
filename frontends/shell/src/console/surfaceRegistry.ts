@@ -403,6 +403,12 @@ const CLASS_C_ROWS = [
   },
   {
     class: "C",
+    action: "dataset.openOverChanges",
+    statement: "[P6 placeholder] no API equivalent exists -- answering the question about changes that may not be saved is a choice made in the window; an open that follows has its own rows",
+    owner: 'docs/03 §"The action console" (pure view state)',
+  },
+  {
+    class: "C",
     action: "table.scopeSet",
     statement:
       "[P6 placeholder] no API equivalent exists -- choosing which features the Table lists (Filtered, Selected, or Selected, ignoring filter) is pure view state for this session; only Filtered asks the kernel for features, and its query is the viewport_query row shown beside this one.",

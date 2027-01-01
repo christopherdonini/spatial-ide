@@ -31,6 +31,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import {
+  openOverChanges,
   attachOrLaunch,
   attachConsole,
   waitForSettle,
@@ -82,8 +83,8 @@ async function pollUntil(read, predicate, timeoutMs, pollMs = 200) {
   return { ok: false, last };
 }
 
-async function openFixture(page, consoleHandle, path, label) {
-  const opened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), path);
+async function openFixture(page, consoleHandle, path, label, overChanges = false) {
+  const opened = overChanges ? await openOverChanges(page, path) : await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), path);
   expect(opened.kind === "admitted", `${label}: openPath(${basename(path)}) returned ${JSON.stringify(opened)}`);
   await waitForSettle(() => consoleHandle.renderTrace(), { quietMs: 2000, timeoutMs: 45_000 });
 }
@@ -268,7 +269,7 @@ async function stepZoneComplete(page, consoleHandle) {
 // ------------------------------------------------------------------------------------------------
 
 async function stepSelectionScopes(page, consoleHandle) {
-  await openFixture(page, consoleHandle, FIXTURE_ZONED, "PC-E2");
+  await openFixture(page, consoleHandle, FIXTURE_ZONED, "PC-E2", true); // opens over changes: PC-E1's filter
   await page.locator(".tool-switch-button", { hasText: "Select" }).click();
   const features = await distinctFeatures(page, consoleHandle, "PC-E2", 3);
   const picked = features.slice(0, 3);
@@ -304,7 +305,7 @@ async function stepSelectionScopes(page, consoleHandle) {
 // ------------------------------------------------------------------------------------------------
 
 async function stepLimit(page, consoleHandle) {
-  await openFixture(page, consoleHandle, FIXTURE_100K, "PC-E3");
+  await openFixture(page, consoleHandle, FIXTURE_100K, "PC-E3", true); // opens over changes: PC-E2's filter
   await showTable(page);
   const done = await pollUntil(() => readTable(page), (t) => t.line !== null && !t.cancelShown, TABLE_SETTLE_MS);
   const t = done.last;

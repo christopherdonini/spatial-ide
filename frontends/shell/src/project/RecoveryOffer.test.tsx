@@ -129,6 +129,28 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     expect(texts(".recovery-more")).toEqual([MORE_TEXT]);
   });
 
+  // RECORDED MUTATION for "Q13": in `discard` (RecoveryOffer.tsx) do not answer the standing question. Expected failure: the Discard runs while the question of this list's Recover stands.
+  it("Q13: a Discard in the list whose own Recover asked answers that question no first, then discards (W9)", async () => {
+    mocks.list = listing([recordOf(), recordOf({ record: OTHER })]);
+    const asked: string[] = [];
+    const order: string[] = [];
+    let answer: (go: boolean) => void = () => undefined;
+    const confirmOpen = (run: string) => (asked.push(run), new Promise<boolean>((resolve) => (answer = resolve)));
+    const dropOpen = (run: string) => (order.push(`no:${run}`), answer(false));
+    mocks.discard = async () => (order.push("discard"), {});
+    await act(async () => {
+      root.render(<RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} dropOpen={dropOpen} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />);
+    });
+    await settle();
+    await click(".recovery-recover");
+    expect(order, "the question stands").toEqual([]);
+    await click(".recovery-discard", 1);
+    expect(order).toEqual([`no:${asked[0]}`, "discard"]);
+    expect(mocks.recovers, "nothing was recovered").toEqual([]);
+    await click(".recovery-discard");
+    expect(order, "with no question standing a Discard answers none").toEqual([`no:${asked[0]}`, "discard", "discard"]);
+  });
+
   // RECORDED MUTATION for S-13: the offer returns null on an empty list whatever `more` says. Expected failure: no footer shows.
   it("an_empty_list_with_more_shows_the_footer", async () => {
     mocks.list = listing([], true);
