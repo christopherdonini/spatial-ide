@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 /**
- * AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, Q5 to Q11, Q15, Q17 and Amendment 1's Q18 to Q20: the question before an open and one open at a time,
+ * AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, Q5 to Q11, Q15, Q17, Amendment 1's Q18 to Q20 and Amendment 4's Q21: the question before an open and one open at a time,
  * through the REAL `App`. The SKP transport, the file pickers, the publish client, the baseline stream manager and the WebGL canvas are stand-ins; the comparison,
  * the place, the workspace, the panel and the recovery offer are the product's.
  */
@@ -519,5 +519,28 @@ describe("App: the question before an open over changes, and one open at a time"
     await act(async () => picker.resolve(null));
     await settle();
     expect(q(".admission-open-cancel"), "the panel's run keeps its Cancel button").not.toBeNull();
+  });
+
+  // RECORDED MUTATION for "Q21": in `confirmOpen` (App.tsx) set the note whatever stands. Expected failure: the question is gone.
+  it("Q21: a dropped open shows no note over a standing question", async () => {
+    await mount([entry("0")]);
+    await startOpen("C:/data/a.parquet");
+    await applyFilter("zone = 'r'");
+    const [one, two, slow] = [deferred<string | null>(), deferred<string | null>(), deferred()];
+    mocks.picks.push(one.promise, two.promise);
+    await click(OPEN_FILE);
+    await click(OPEN_FILE);
+    mocks.openWaits.push(slow.promise);
+    await act(async () => one.resolve("C:/data/b.parquet"));
+    await settle();
+    await click(".open-over-changes-go");
+    await click(".admission-open-cancel"); // the panel's run is cancelled and has not settled
+    await click(RECOVER);
+    expect(q(ASK), "the list's Recover asks").not.toBeNull();
+    await act(async () => two.resolve("C:/data/c.parquet"));
+    await settle();
+    expect([q(ASK) !== null, q(NOTE), mocks.opens.length, mocks.recovers.length], "the question stands, no note, no further open").toEqual([true, null, 2, 0]);
+    await act(async () => slow.reject(cancelledReply()));
+    await settle();
   });
 });
