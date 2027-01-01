@@ -1331,6 +1331,10 @@ The texts that a filter admits widen by `Date32` columns (§7.3) and by one form
 
 `skp/0.23` stands; no literal is bumped, no shape and no fixture changes. A save of a reopened project whose filter is the one its file held at the open, with no recorded step that applied or cleared a filter, now replies `written` where it replied `withheld` for that filter alone: at least one step is recorded, the style values the steps set are the saved ones, and the history takes the line. A save of a reopened project whose file held a filter at the open and that now has none, with no recorded step that cleared it, now replies `withheld` where it could reply `written`. No key, value or command is added or removed, and `protocol/data-plane/` has an empty diff. §11.2 and §11.3 are brought current in place.
 
+### Note: what the kernel holds in memory of the steps (2027-01-01; no literal change)
+
+`skp/0.23` stands; no literal is bumped and no fixture changes. §10.3's "Record only" bullet said that the kernel holds no workspace state. That was true at `skp/0.12`; since `skp/0.13` the kernel holds in memory what the steps last set, and since the change of 2026-12-31 also a reopen's saved filter, and `save_project` compares both with the saved workspace (§11.2). The sentence is brought current in place; no request, reply or refusal changes.
+
 ## 9. Attribute projection on `viewport_query`
 
 **Brief B stage B1** (`engine/B1-PROJECTION-PREREGISTRATION.md`), following ADR-023 Decision §§1–5
@@ -1486,7 +1490,7 @@ Match = { match: { column: <text>, cases: [ { when: <text>, then: "#rrggbb" }, �
 
 ### 10.3 The contract
 
-- **Record only.** The client commits the change in its own state first. The kernel validates the intent, mints the step's `id` and `at`, takes `actor` (`user`) and `effect`, appends one line to the session history, flushes it, and replies. It applies nothing and holds no workspace state. Outside §14, nothing in SKP restores a step; nothing in SKP undoes or replays one.
+- **Record only.** The client commits the change in its own state first. The kernel validates the intent, mints the step's `id` and `at`, takes `actor` (`user`) and `effect`, appends one line to the session history, flushes it, and replies. It applies nothing; it holds in memory what the steps last set and a reopen's saved filter. Outside §14, nothing in SKP restores a step; nothing in SKP undoes or replays one.
 - **The order of checks:** (1) the version; (2) the catalog entry of the handle; (3) the live check `viewport_query` uses, so a dataset whose session has ended is refused with the end's code; (4) the action; (5) for a `filter.apply` that carries a filter, admission as §7.6 admits it; (6) for `style.set`, the value as the style model admits it, and for a match also compiled against the open's own columns, whose type rule is the renderer's: the column must exist and be a text column; (7) the history's record for the open file, created at its first step; (8) the line's bounds, and its members against the rules the reader holds (ADR-036 §9); (9) one write of the whole line; (10) one flush; (11) the reply. A refusal at (1) to (6) writes nothing. At the first step for an open file, (7) creates the record: its folder, `locations.json` and the history's header line; a refusal at (8) leaves that record and writes no step. A failure at (7) removes what (7) wrote, as far as the operating system allows.
 - **A match records its column.** A `fillColor` step that sets a match carries the match in its `intent` as sent, and one `dependencies.fields` entry: the match column, with its type as the open's file schema spells it. A step that sets a colour names no column.
 - **The live check is the one ordering point.** A `close_dataset` or a session end that lands after it does not stop the write: the line is true of the open it names. `record_step` takes no lock a close waits on.
