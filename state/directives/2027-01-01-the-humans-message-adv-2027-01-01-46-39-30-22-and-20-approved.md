@@ -1,0 +1,7 @@
+# The human's message: ADV-2027-01-01-46, -39, -30, -22 and -20 approved
+
+*Filed by the custodian through a script from the message as it reached this session. It is not byte-copied from a user record or a queue record: that would mean opening the session's transcript, which ADV-2026-11-26-02 item 2 and the human's message at this session's start forbid. It was received before 2027-01-01T11:43:45Z (date -u, taken after it was read). It was read for a personal matter before filing (ADV-2026-11-26-07), and none was found. The five texts that it approves stand filed as `state/consults/2027-01-01-advisor-draft-adv-2027-01-01-46-for-the-humans-approval-the-approval-prompt-shows-hidden-characters-not-the-humans-words.md`, `state/consults/2027-01-01-advisor-draft-adv-2027-01-01-39-for-the-humans-approval-the-changed-file-save-goes-on-not-the-humans-words.md`, `state/consults/2027-01-01-advisor-draft-adv-2027-01-01-30-for-the-humans-approval-the-new-occasion-of-the-maps-sentence-not-the-humans-words.md`, `state/consults/2027-01-01-advisor-draft-adv-2027-01-01-22-for-the-humans-approval-sketch-first-and-its-test-on-windows-not-the-humans-words.md`, `state/consults/2027-01-01-advisor-draft-adv-2027-01-01-20-for-the-humans-approval-handles-in-the-session-log-not-the-humans-words.md`; the line in each that it waits for the human's word was true when it was filed, and all five are in force from this message.*
+
+````text
+approved ADV-2027-01-01-46, ADV-2027-01-01-39, ADV-2027-01-01-30, ADV-2027-01-01-22 and ADV-2027-01-01-20
+````
