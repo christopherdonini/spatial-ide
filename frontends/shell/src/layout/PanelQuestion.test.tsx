@@ -234,7 +234,7 @@ describe("the question in the Layers panel", () => {
     }
   });
 
-  // RECORDED MUTATION for "Q14": in PanelQuestion.tsx give a following question its buttons at once (never off). Expected failure: they are not off.
+  // RECORDED MUTATION for "Q14": in PanelQuestion.tsx give a following question its buttons at once (mark no button off, and stop no click on the spot). Expected failure: they are not off.
   it("Q14: a question that follows an answered one takes its end and height, and its buttons are off until the pointer has left the pressed spot or a key is pressed", () => {
     const added = { "panel-question": [500, 712], "open-during-export-keep": [640, 660] } as const;
     for (const [name, span] of Object.entries(added)) SPANS[name] = [...span];
