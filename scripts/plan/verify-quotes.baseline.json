@@ -271,6 +271,22 @@
       "reason": "false trigger: the words \"for the human:\" introduce a text that the architect proposes to them for an amendment of ADR-036; nobody has said it yet, so it is no quotation.",
       "disposition": "tool-false-trigger",
       "ruling": "ADV-2026-12-27-71 item 7, 2026-12-27"
+    },
+    {
+      "file": "state/consults/gates/2027-01-01-a-save-over-a-changed-file-leaves-the-time-stamp-out-form-gate-reviewer.md",
+      "line": 212,
+      "words": "P4 time left out, file before 1970: NoChangeDetected",
+      "reason": "false trigger: the span is a line that the reviewer's probe printed; the words \"the form says:\" stand after it and introduce the reviewer's own account, no quotation.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-31-37, 2026-12-31"
+    },
+    {
+      "file": "state/drafts/2027-01-01-a-saved-project-over-a-renumbered-file-piece-1-redesigned-second-start-full-form-lead-data.md",
+      "line": 120,
+      "words": "On a file that reports no time stamp the save cannot be marked: `not-reported` is what such a file records anyway, and the next open of that file names nothing. After a save that left the time out, an open over a file that has a time stamp names `mtime`. An open over a file of the recorded size and footer that reports none names nothing.",
+      "reason": "false trigger: the words \"also says:\" introduce a text that the draft proposes for a source comment; the code is not written yet, so it is no quotation.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-31-37, 2026-12-31"
     }
   ],
   "hashEntries": [

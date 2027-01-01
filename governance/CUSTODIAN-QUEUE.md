@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6a124eca525334d50d4a1031102cc2f8929a5d4c41c69527e7e777918125f9c9`) at `2026-12-31T23:18:20.545Z`.
+Generated from `PLAN.yaml` (sha256 `de0e21ca7a5876d0b171fdd2e5b73d76b25914971966c7062bc751410013a407`) at `2027-01-01T01:28:25.348Z`.
 
 ## 1. Next
 
@@ -167,7 +167,6 @@ Generated from `PLAN.yaml` (sha256 `6a124eca525334d50d4a1031102cc2f8929a5d4c41c6
 - **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
 - **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
-- **the-quote-and-cite-checks-read-each-file-once** — The quote check and the cite check ask Git each question once and read the files together (phase `prototype`) — never queued until placed
 - **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
 - **two-skills-for-the-custodian-the-corrected-files** — The two skills file-records and light-batch, from the corrected files, as one piece (phase `prototype`) — never queued until placed
 - **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
