@@ -150,6 +150,17 @@ pub(crate) struct Open {
     /// none and for every other open. Set by [`StepRecorder::reopened`] alone: a save never
     /// changes it. Memory only.
     pub(crate) started_filter: Option<String>,
+    /// What the user has not set since a reopen that found the file changed. Memory only.
+    pub(crate) unanswered: Unanswered,
+}
+
+/// The two parts of a reopened workspace that a changed file can turn to other features: its filter
+/// and its colour match. Both are set by [`StepRecorder::reopened`] alone; a written step ends its
+/// part.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Unanswered {
+    filter: bool,
+    colours: bool,
 }
 
 impl Open {
@@ -196,6 +207,7 @@ impl State {
                     bound: None,
                     reopened_as: None,
                     started_filter: None,
+                    unanswered: Unanswered::default(),
                 });
                 self.opens.len() - 1
             }
@@ -352,6 +364,14 @@ impl StepRecorder {
         rec.history.append(&line, false)?;
         rec.last_step = Some(id);
         rec.reached.note(&req.intent, prepared.fill_color);
+        let unanswered = &mut state.open(name).unanswered;
+        match &req.intent {
+            StepIntent::FilterApply(_) => unanswered.filter = false,
+            StepIntent::StyleSet(
+                StyleSetParams::FillColor { .. } | StyleSetParams::FillColorMatch { .. },
+            ) => unanswered.colours = false,
+            _ => {}
+        }
         Ok(RecordStepResponse {})
     }
 
@@ -407,13 +427,16 @@ impl StepRecorder {
     /// minted for it, so that its steps and its saves carry the file's. It is bound to `project`
     /// only when this recorder holds the project's record, so that its first step continues that
     /// record; otherwise it stays unbound until a save binds it. `filter` is the project file's,
-    /// which a save compares with where no step set one.
+    /// which a save compares with where no step set one. `file_differs` says that the reopen's check
+    /// named a difference in the file: the filter and the colours are then both unanswered
+    /// ([`StepRecorder::leaves_time_out`]).
     pub(crate) fn reopened(
         &self,
         open: &str,
         uri: DatasetUri,
         project: &ProjectUri,
         filter: Option<&str>,
+        file_differs: bool,
     ) {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let held = Holder::Project(project.clone());
@@ -422,9 +445,32 @@ impl StepRecorder {
         open.uri = uri;
         open.reopened_as = Some(project.clone());
         open.started_filter = filter.map(str::to_string);
+        open.unanswered = Unanswered {
+            filter: file_differs,
+            colours: file_differs,
+        };
         if holds {
             open.bound = Some(project.clone());
         }
+    }
+
+    /// Whether a save of the open the catalog names `open` leaves the modification time out: a part
+    /// of the workspace being saved, a filter (`filter`) or a colour match (`colours`), is
+    /// unanswered since the reopen. Reads only.
+    ///
+    /// On a file that reports no time stamp the save cannot be marked: `not-reported` is what such a
+    /// file records anyway, and the next open of that file names nothing. After a save that left the
+    /// time out, an open over a file that has a time stamp names `mtime`. An open over a file of the
+    /// recorded size and footer that reports none names nothing.
+    ///
+    /// Not covered, with no test (AUTONOMY section 31, timing inside one request): a step recorded
+    /// while a save sent just before it is under way, so that the save writes the old filter or
+    /// match with current facts.
+    pub(crate) fn leaves_time_out(&self, open: &str, filter: bool, colours: bool) -> bool {
+        let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        state.opens.iter().any(|o| {
+            o.name == open && ((o.unanswered.filter && filter) || (o.unanswered.colours && colours))
+        })
     }
 
     /// A save's second move: one `{"mark":{"kind":"saved-here","after":<last step>,"at":…}}` line

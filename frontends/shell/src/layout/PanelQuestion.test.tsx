@@ -304,6 +304,21 @@ describe("the question in the Layers panel", () => {
     });
   });
 
+  // RECORDED MUTATION for "Q14, fourth case": in PanelQuestion.tsx let the off effect not listen for `pointerdown`. Expected failure: still off.
+  it("Q14, fourth case: a tap on the spot leaves the buttons off, a tap elsewhere makes them live", () => {
+    laidOut(LOW_SPOT, () => {
+      press(".low");
+      ask(1);
+      pointerAt("click", ".open-during-export-keep", 650);
+      ask(2);
+      expect(off()).toEqual(["true", "true"]);
+      pointerAt("pointerdown", ".open-during-export-keep", 650);
+      expect(off(), "a tap on the spot").toEqual(["true", "true"]);
+      pointerAt("pointerdown", ".panel-question", 600);
+      expect(off(), "a tap elsewhere").toEqual([null, null]);
+    });
+  });
+
   // RECORDED MUTATIONS for "Q22": in PanelQuestion.tsx (a) do not hold the least height to the greatest. Expected failure: 242 px where the panel ends at 300.
   // (b) stop no click on the document. Expected failure: the panel's button is pressed once. (c) set no `justifyContent`. Expected failure: it is empty.
   it("Q22: size change while the buttons are off: end and height are worked out anew, and a click on the spot presses nothing where the block no longer covers it", () => {

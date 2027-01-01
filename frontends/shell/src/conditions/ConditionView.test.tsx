@@ -252,6 +252,22 @@ describe("ConditionView: App's markup, moved whole (C-R1)", () => {
     expect(endedFresh, "session ended: the strip holds another element").not.toBe(endedHeld);
     expect(endedFresh.querySelector('[role="alert"]'), "session ended: it holds the owner's alert block").not.toBeNull();
   });
+
+  // RECORDED MUTATION for C1: `ConditionView` draws `beside` in the strip only. Expected failure: the Problems case has no node under its text.
+  it("C1: beside stands under the condition's text, before Dismiss, in the strip and in Problems, and without it the element is as it was", () => {
+    const beside = () => <div>beside the text</div>;
+    for (const place of ["strip", "problems"] as const) {
+      for (const route of ["reopen-notice", "stream-terminal"] as const) {
+        const condition = conditionOn(route);
+        const text = route === "reopen-notice" ? "reopen a" : "stream ProducerFailed: a";
+        act(() => root.render(<ConditionView condition={condition} place={place} onDismiss={() => {}} beside={beside} />));
+        const owner = container.querySelector(".canvas-refusal")!;
+        expect([...owner.childNodes].map((node) => node.textContent), `${route}, ${place}`).toEqual([text, "beside the text", ...(REFERENCE[route].dismiss ? ["Dismiss"] : [])]);
+        act(() => root.render(<ConditionView condition={condition} place={place} onDismiss={() => {}} />));
+        expect(container.innerHTML, `${route}, ${place}, without`).toBe(REFERENCE[route].markup("a", place === "strip"));
+      }
+    }
+  });
 });
 
 describe("ConditionView: the lead of a refusal (V1, a-failed-load-says-its-cause)", () => {

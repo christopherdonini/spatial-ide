@@ -95,8 +95,8 @@ export interface SkpRequestEntry {
  * data could ride into the console despite ADR-024's fence never giving it a field of its own. The
  * fence is therefore structural, not a rendering choice: this type has nowhere to put that text,
  * so `ConsolePanel.tsx`'s class-B row renders a FIXED sentence for `outcome === "threw"` instead of
- * ever reading one. The real message is not lost -- `BindingCommandHandle.resolveThrew`'s own doc
- * comment has where it still goes. */
+ * ever reading one. The real message goes to the caller, except in
+ * `logSessionEvent`, which drops it -- `BindingCommandHandle.resolveThrew`'s own doc comment has where it still goes. */
 export interface BindingCommandEntry {
   seq: number;
   kind: "binding-command";
@@ -213,14 +213,14 @@ export interface EntryHandle {
  * **`resolveThrew` takes no message (reviewer gate S4, action-console P7 fixes).** Unlike
  * `EntryHandle.resolveThrew` above (class A, a typed `SkpError` boundary), a binding command's
  * caught error is untyped, host-arbitrary text -- see `BindingCommandEntry`'s own doc comment for
- * why that text must never reach this recorder at all. Every call site still has the real `Error`
- * in scope at its own `catch` block (this method's whole point is to mark the entry `"threw"`, not
- * to be the only place the error is looked at) and every one of them still rethrows it unchanged --
- * so the message is not discarded, only kept OUT of the console: it reaches the caller's own error
- * path exactly as it did before, which (via `diagnostics/errorHandlers.ts`'s global
- * unhandledrejection/error listeners, when nothing catches it further upstream) is `docs/09`'s
- * session log, `binding_log_session_event` -- the "session log" `ConsolePanel.tsx`'s fixed
- * `"threw"` sentence names. */
+ * why that text must never reach this recorder at all. Every call site but one still has the real
+ * error in scope where it calls this method (whose whole point is to mark the entry `"threw"`, not
+ * to be the only place the error is looked at) and rethrows it unchanged: the message is kept OUT of
+ * the console and is handed to the caller. The one is `logSessionEvent`
+ * (`diagnostics/log.ts`), whose rejection handler drops the error. The session log that
+ * `ConsolePanel.tsx`'s fixed `"threw"` sentence names (`binding_log_session_event`) has the message only
+ * where a caller writes it, or where nothing catches it and the global listeners of
+ * `diagnostics/errorHandlers.ts` do. */
 export interface BindingCommandHandle {
   resolveOk(): void;
   resolveThrew(): void;

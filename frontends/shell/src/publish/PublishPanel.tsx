@@ -9,6 +9,7 @@ import type { FormattedRefusal } from "../admission/formatRefusal";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { recordNamed } from "../console/recorder";
 import { registerE2eHook, unregisterE2eHook } from "../e2e-test-surface";
+import { UNCONFIRMED_EXPORT_TEXT } from "../project/unanswered";
 import { debounce } from "../streaming/debounce";
 import { VIEWPORT_QUERY_MIN_INTERVAL_MS } from "../streaming/viewportStreamManager";
 import type { StyleState } from "../style/document";
@@ -308,6 +309,8 @@ export interface PublishPanelProps {
   style: StyleState;
   /** `App.tsx`'s `activeFilter !== null` -- sent as the host's own `filter_active`, so the host can embed the filter-scope sentence in the summary. */
   filterActive: boolean;
+  /** The Colour by is in force and was not set since a reopen that found the file changed (`project/unanswered.ts`). It adds a line and disables nothing. */
+  coloursUnanswered?: boolean;
   /** The box the map shows, at CALL TIME (`App.tsx`'s `viewBox.get`), never a snapshotted value. `null` after each open until the canvas first reports the view it shows (`onViewShown`, `onViewportChanged` or `onViewportWithinLastQuery`, through `App.tsx`'s `showBox`). No data of this file is drawn while it is `null`: the automatic fit reports at the first batch with geometry. A box does not by itself mean that data is drawn: a pan before that batch reports one.
    * **When the map has a width or a height of 0 this is not an area the map shows:** after a resize to 0 it is the box from before (the canvas reports nothing),
    * and after a fit at size 0 it is a box computed for 1 px. Current view sends it as it is, at both reads at the click. */
@@ -345,6 +348,7 @@ const PublishPanel = forwardRef<PublishPanelHandle, PublishPanelProps>(function 
   datasetHandle,
   style,
   filterActive,
+  coloursUnanswered,
   getViewBox,
   subscribeViewBox,
   stageScope,
@@ -529,6 +533,7 @@ const PublishPanel = forwardRef<PublishPanelHandle, PublishPanelProps>(function 
           scope={scope}
           currentViewAvailable={currentViewAvailable}
           filterActive={filterActive}
+          coloursUnanswered={coloursUnanswered}
           answer={answer}
           currentKey={currentKey}
           onScopeChange={setScope}
@@ -547,6 +552,7 @@ export interface PublishControlsProps {
   scope: PublishScopeChoice;
   currentViewAvailable: boolean;
   filterActive: boolean;
+  coloursUnanswered?: boolean;
   /** The latest summary answer and the key of the current inputs; the answer is shown only while [`answerIsCurrent`] holds. */
   answer: SummaryAnswer | null;
   currentKey: string | null;
@@ -596,6 +602,7 @@ export function PublishControls({
   scope,
   currentViewAvailable,
   filterActive,
+  coloursUnanswered,
   answer,
   currentKey,
   onScopeChange,
@@ -643,6 +650,7 @@ export function PublishControls({
       {summary === null && filterActive && scope === "current" && <p className="publish-filter-scope-sentence">{FILTER_SCOPE_SENTENCE}</p>}
 
       <p className="publish-selection-sentence">{EXPORT_SELECTION_SENTENCE}</p>
+      {coloursUnanswered && <p className="publish-colours-unanswered">{UNCONFIRMED_EXPORT_TEXT}</p>}
 
       {summary !== null && (
         <div className="publish-export-summary">

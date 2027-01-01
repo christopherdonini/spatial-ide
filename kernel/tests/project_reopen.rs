@@ -532,9 +532,9 @@ use spatial_kernel::skp::{session_end_channel, SkpHost, StreamRegistry};
 use spatial_kernel::Catalog;
 use spatial_renderer::style;
 use spatial_skp::v0::{
-    CancelRequest, CancelState, CloseDatasetRequest, CrsAssertion, DatasetHandle,
-    IdentityDeclaration, OpenDatasetRequest, RecordStepRequest, StepIntent, StyleSetParams,
-    SKP_VERSION,
+    CancelRequest, CancelState, CloseDatasetRequest, CrsAssertion, DatasetHandle, Filter,
+    FilterApplyParams, IdentityDeclaration, OpenDatasetRequest, RecordStepRequest, StepIntent,
+    StyleSetParams, SKP_VERSION,
 };
 
 const PREDICATE: &str = "zone = 'civic'";
@@ -2044,4 +2044,283 @@ fn a_link_at_the_lineage_name_beside_a_kept_member_is_refused_and_never_followed
     };
     assert_eq!(got, want);
     assert!(std::fs::symlink_metadata(&link).is_ok(), "the link is kept");
+}
+
+// ---------------------------------------------------------------------------------------------
+// A-SAVE-OVER-A-CHANGED-FILE-LEAVES-THE-TIME-STAMP-OUT, section 9, K1 to K6.
+// ---------------------------------------------------------------------------------------------
+
+const MATCH_DOC: &str = r##"{"style_version":1,"layer":{"geometry":"polygon","fill_color":{"match":{"column":"zone","cases":[{"when":"civic","then":"#ff0000"}],"on_null":"#cccccc","on_unmatched":"#999999"}},"fill_opacity":{"literal":0.35},"outline_color":{"literal":"#000000"},"outline_width":{"literal":1.5}}}"##;
+
+/// A workspace with `filter` and, when `colour_by`, a Colour by.
+fn holding(ds: &Dataset, filter: Option<&str>, colour_by: bool) -> Workspace {
+    let mut ws = workspace(ds, filter);
+    if colour_by {
+        ws.style = style::parse(MATCH_DOC).expect("a style document");
+    }
+    ws
+}
+
+/// F1 at `data/parcels.parquet` in the project folder, saved holding `filter` and `colour_by`.
+fn saved_holding(
+    rig: &Rig,
+    run: &Run,
+    filter: Option<&str>,
+    colour_by: bool,
+) -> (ProjectUri, PathBuf) {
+    let data = rig.folder.join("data/parcels.parquet");
+    fixture(&data, f1());
+    let (handle, ds) = run.open(&data, (None, None));
+    let ws = holding(&ds, filter, colour_by);
+    let saved = run
+        .projects()
+        .save(handle.as_str(), &ds, Some(&rig.folder), ws);
+    run.close(&handle);
+    (saved.expect("saved").project, data)
+}
+
+fn set_time(path: &Path, at: std::time::SystemTime) {
+    let file = std::fs::File::options().write(true).open(path);
+    file.expect("open").set_modified(at).expect("mtime set");
+}
+
+fn later(data: &Path) {
+    later_by_60_s(data, data);
+}
+
+fn differs(observed: &[&'static str]) -> RefCheck {
+    let (observed, admission) = (observed.to_vec(), Vec::new());
+    RefCheck::Differs {
+        observed,
+        admission,
+    }
+}
+
+fn names_mtime(check: &RefCheck) -> bool {
+    matches!(check, RefCheck::Differs { observed, .. } if observed.contains(&"mtime"))
+}
+
+fn json_of(file: &Path) -> serde_json::Value {
+    serde_json::from_slice(&std::fs::read(file).expect("the project file")).expect("JSON")
+}
+
+/// Whether the project file records no modification time.
+fn time_left_out(file: &Path) -> bool {
+    json_of(file)["datasets"][0]["observed"]["modified_ns"]["state"] == "not-reported"
+}
+
+/// One save of the open `handle` to the folder it has, of `ws`.
+fn save_over(projects: &Projects, run: &Run, handle: &DatasetHandle, ws: Workspace) {
+    let ds = run.dataset(handle);
+    let saved = projects.save(handle.as_str(), &ds, None, ws);
+    saved.expect("saved");
+}
+
+fn filter_step(predicate: &str) -> StepIntent {
+    let filter = Some(Filter::new(predicate, "duckdb-expr/0").expect("dialect"));
+    StepIntent::FilterApply(FilterApplyParams { filter })
+}
+
+fn match_step() -> StepIntent {
+    let value = serde_json::json!({"match": {"column": "zone", "cases": [{"when": "civic", "then": "#ff0000"}], "on_null": "#cccccc", "on_unmatched": "#999999"}});
+    let intent = serde_json::json!({"action": "style.set", "params": {"property": "fillColor", "value": value}});
+    serde_json::from_value(intent).expect("a match step")
+}
+
+/// A saved project reopened, with the `Projects` that holds it.
+struct Over {
+    rig: Rig,
+    run: Run,
+    projects: Projects,
+    project: ProjectUri,
+    data: PathBuf,
+    o: Opened,
+}
+
+impl Over {
+    /// Saved holding `filter` and `colour_by`; `change` then applied to the data; then reopened.
+    fn new(name: &str, filter: Option<&str>, colour_by: bool, change: impl FnOnce(&Path)) -> Over {
+        let rig = rig(name);
+        let run = rig.run();
+        let (project, data) = saved_holding(&rig, &run, filter, colour_by);
+        change(&data);
+        let projects = run.projects();
+        let o = opened(projects.open_project(&rig.folder, "k", None, None, false));
+        Over {
+            rig,
+            run,
+            projects,
+            project,
+            data,
+            o,
+        }
+    }
+
+    /// Records `intent`, and says whether it was taken.
+    fn step(&self, intent: StepIntent) -> bool {
+        let (skp, dataset) = (SKP_VERSION.to_string(), self.o.dataset.clone());
+        let req = RecordStepRequest {
+            skp,
+            dataset,
+            intent,
+        };
+        self.run.recorder.record_step(req).is_ok()
+    }
+
+    /// Saves `ws`, and says whether the file then records no time.
+    fn save(&self, ws: Workspace) -> bool {
+        save_over(&self.projects, &self.run, &self.o.dataset, ws);
+        time_left_out(&self.rig.file())
+    }
+
+    /// Saves what the project file held at the open.
+    fn save_as_opened(&self) -> bool {
+        self.save(self.o.workspace.clone())
+    }
+
+    /// Closes the open and drops its `Projects`; the next reopen's check.
+    fn next_check(&mut self) -> RefCheck {
+        self.run.close(&self.o.dataset);
+        self.projects = self.run.projects();
+        let again = opened(reopen(&self.rig, &self.run, &self.project));
+        self.run.close(&again.dataset);
+        again.check
+    }
+}
+
+/// **K1.** A file replaced by another edition: two saves of the reopen leave the time out, the
+/// next check names `mtime` alone, and the first file put back still differs.
+///
+/// RECORDED MUTATION: `save` does not ask `leaves_time_out`. Expected failure: the first save.
+#[test]
+fn a_save_over_a_replaced_file_leaves_the_time_stamp_out() {
+    let mut first = None;
+    let mut over = Over::new("ul-k1", Some(PREDICATE), false, |data| {
+        let at = std::fs::metadata(data).and_then(|m| m.modified());
+        first = Some((std::fs::read(data).expect("the data"), at.expect("mtime")));
+        write_geoparquet(data, &FixtureSpec { seed: 2, ..f1() }).expect("the edition");
+        later(data);
+    });
+    assert!(names_mtime(&over.o.check), "{:?}", over.o.check);
+    over.run.opacity_step(&over.o.dataset, 0.25);
+    assert!(over.save_as_opened(), "the first save");
+    assert!(over.save_as_opened(), "the second save");
+    let check = over.next_check();
+    assert_eq!(check, differs(&["mtime"]), "the edition's size and footer");
+    let (bytes, at) = first.expect("the first file");
+    std::fs::write(&over.data, bytes).expect("the first file back");
+    set_time(&over.data, at);
+    let back = opened(reopen(&over.rig, &over.run, &over.project)).check;
+    assert!(names_mtime(&back), "{back:?}");
+}
+
+/// **K2.** A refused filter step ends nothing; the filter recorded, the time is written again.
+///
+/// RECORDED MUTATIONS, each alone: (i) the filter part is never ended; (ii) it is ended before
+/// `prepare`.
+#[test]
+fn a_refused_filter_step_ends_nothing_and_a_recorded_one_writes_the_time() {
+    let mut over = Over::new("ul-k2", Some(PREDICATE), false, later);
+    assert!(!over.step(filter_step("nosuch = 1")), "refused");
+    assert!(over.save_as_opened(), "after a refused step");
+    assert!(over.step(filter_step(PREDICATE)), "recorded");
+    assert!(!over.save_as_opened(), "after a recorded step");
+    assert_eq!(over.next_check(), RefCheck::NoChangeDetected);
+}
+
+/// **K3.** Each part is ended by its own step and by no other, in both orders.
+///
+/// RECORDED MUTATIONS, each alone: (i) the filter's step ends both; (ii) the match step does.
+#[test]
+fn each_part_is_ended_by_its_own_step_and_by_no_other() {
+    let orders = [
+        ("ul-k3-filter", filter_step(PREDICATE), match_step()),
+        ("ul-k3-match", match_step(), filter_step(PREDICATE)),
+    ];
+    for (name, first, second) in orders {
+        let over = Over::new(name, Some(PREDICATE), true, later);
+        assert!(over.step(first), "{name}: recorded");
+        assert!(over.save_as_opened(), "{name}: after one part");
+        assert!(over.step(second), "{name}: recorded");
+        assert!(!over.save_as_opened(), "{name}: after both parts");
+    }
+}
+
+/// **K4.** What the saved workspace holds decides what is left out, and only a changed file sets
+/// a mark.
+///
+/// RECORDED MUTATIONS, each alone: (i) `leaves_time_out`'s arguments are ignored; (ii) a mark is
+/// set only for what the file held; (iii) the marks are set at every reopen. Each fails its case.
+#[test]
+fn the_saved_parts_decide_and_an_unchanged_file_sets_no_mark() {
+    let over = Over::new("ul-k4-i", Some(PREDICATE), true, later);
+    let ws = holding(&over.run.dataset(&over.o.dataset), None, false);
+    assert!(!over.save(ws), "(i) neither part is saved");
+    let over = Over::new("ul-k4-ii", None, false, later);
+    let ws = holding(&over.run.dataset(&over.o.dataset), Some(PREDICATE), false);
+    assert!(over.save(ws), "(ii) a filter the file did not hold");
+    let over = Over::new("ul-k4-iii", None, false, |_| {});
+    let ws = holding(&over.run.dataset(&over.o.dataset), Some(PREDICATE), false);
+    assert!(!over.save(ws), "(iii) an unchanged file");
+}
+
+/// **K5.** A re-link to a file of another name and the answer `copy` leave the time out too; after
+/// the re-link the saved `project-relative` locator is the new file's.
+///
+/// RECORDED MUTATIONS, each alone: (i) the marks are set only without a `relink`; (ii) only
+/// without an answer; (iii) `save` writes the file's old dataset entry back whole.
+#[test]
+fn a_relinked_file_and_a_copy_leave_the_time_stamp_out() {
+    let linked = rig("ul-k5-relink");
+    let run = linked.run();
+    let (_, data) = saved_holding(&linked, &run, Some(PREDICATE), false);
+    let renamed = linked.folder.join("data/renamed.parquet");
+    std::fs::copy(&data, &renamed).expect("copied");
+    later_by_60_s(&renamed, &data);
+    let projects = run.projects();
+    let o = opened(projects.open_project(&linked.folder, "k", None, Some(&renamed), false));
+    assert_eq!(o.check, differs(&["mtime"]));
+    save_over(&projects, &run, &o.dataset, o.workspace);
+    assert!(time_left_out(&linked.file()), "after a re-link");
+    let file = json_of(&linked.file());
+    let locators = &file["datasets"][0]["resource"]["locators"];
+    let locators = locators.as_array().expect("locators");
+    let relative = locators.iter().find(|l| l["kind"] == "project-relative");
+    assert_eq!(relative.expect("one")["at"], "data/renamed.parquet");
+
+    let copied = rig("ul-k5-copy");
+    let run = copied.run();
+    let (_, data) = saved_holding(&copied, &run, Some(PREDICATE), false);
+    let copy = copied.dir.join("copy");
+    copy_project(&copied.folder, &copy);
+    later_by_60_s(&copy.join("data/parcels.parquet"), &data);
+    let projects = run.projects();
+    let o = opened(projects.open_project(&copy, "k", Some(Answer::Copy), None, false));
+    assert_eq!(o.check, differs(&["mtime"]));
+    save_over(&projects, &run, &o.dataset, o.workspace);
+    let file = copy.join(PROJECT_FILE_NAME);
+    assert!(time_left_out(&file), "after the answer copy");
+}
+
+/// **K6** (row 25). A file dated before 1970 reports no time stamp: a recorded time then names
+/// `mtime`; a time left out names nothing.
+///
+/// RECORDED MUTATIONS, each alone: (i) `differing_components` passes over a time that is gone;
+/// (ii) `save` does not ask.
+#[test]
+fn a_file_that_then_reports_no_time_is_named_only_against_a_recorded_time() {
+    let before_1970 = std::time::UNIX_EPOCH - Duration::from_secs(86_400);
+    let recorded = rig("ul-k6-i");
+    let run = recorded.run();
+    let (project, data) = saved_holding(&recorded, &run, Some(PREDICATE), false);
+    set_time(&data, before_1970);
+    let check = opened(reopen(&recorded, &run, &project)).check;
+    assert_eq!(check, differs(&["mtime"]), "(i)");
+
+    let mut over = Over::new("ul-k6-ii", Some(PREDICATE), false, later);
+    over.save_as_opened();
+    over.next_check();
+    set_time(&over.data, before_1970);
+    let check = opened(reopen(&over.rig, &over.run, &over.project)).check;
+    assert_eq!(check, RefCheck::NoChangeDetected, "(ii)");
 }

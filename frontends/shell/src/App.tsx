@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 
 import AdmissionPanel from "./admission/AdmissionPanel";
 import type { AdmissionPanelHandle } from "./admission/AdmissionPanel";
@@ -100,7 +100,9 @@ import { decodeHexF64, encodeHexF64 } from "./skp/codec";
 import { actionEntry } from "./layout/actionRegistry";
 import { closeDataset, recordStep, saveProject, SkpCallError } from "./skp/client";
 import { reopenApply, type Reopened } from "./project/openProject";
+import { afterRecorded, answerSteps, standing, UNCONFIRMED_BUTTON, UNCONFIRMED_TEXT, unansweredAtReopen, type Unanswered } from "./project/unanswered";
 import RecoveryOffer, { CHANGED_TEXT, type Recovery } from "./project/RecoveryOffer";
+import { DiscardAsk, type DiscardQuestion, type DiscardWords } from "./project/DiscardAsk";
 import { createProjectSaver, pickProjectFolder } from "./project/saveProject";
 import { listenDatasetSessionEnded } from "./skp/events";
 import type { Bbox, DatasetSessionEnded, EndReason, Filter } from "./skp/types";
@@ -155,14 +157,15 @@ interface ExportRun {
   end: ExportRunEnd | null;
 }
 
-/** The question that stands for one open: the run it is for, which question, its answer, and for the export's the runs that stood when it was asked or were reported while it stands, and the set that "go on" marks. */
-interface OpenAsk {
-  readonly run: string;
-  readonly kind: "changes" | "export";
+/**
+ * The one question that stands: for an open, the run it is for, which question, its answer, and for the export's the runs that stood when it was asked or were reported while it stands, and the set that "go on" marks.
+ * A Discard's question stands here too: it is for no run, and holds its number and its list. A further kind needs its own branch in answerOpenAsk and in the question prop: both take a kind they do not name for the export's question.
+ */
+type OpenAsk = {
   readonly answer: (go: boolean) => void;
   readonly runs: readonly ExportRun[];
   readonly marked: Set<ExportRun>;
-}
+} & ({ readonly kind: "changes" | "export"; readonly run: string } | { readonly kind: "discard"; readonly run: null; readonly id: number; readonly list: string | null });
 
 function toWireBbox(bbox: AuthoritativeBbox): Bbox {
   return {
@@ -911,9 +914,15 @@ export default function App() {
   // canvas never waits for it. A step that was not recorded shows `recordNotice`, for the dataset it was recorded on, until the
   // dataset changes, and is logged too: neither is silent. `lastCommittedStyle` is the baseline `styleTransitions` diffs from.
   const [conditions, dispatchConditions] = useReducer(conditionsReducer, initialConditionsState);
+  // After a reopen over a changed file, the filter and the colours the user has not yet set (`project/unanswered.ts`). Only a step the kernel recorded ends a part: a
+  // refused or unsent one leaves it. The state holds its dataset, so any other open hides it.
+  const [unanswered, setUnanswered] = useState<Unanswered | null>(null);
   const [stepQueue] = useState(() =>
     createStepQueue({
-      send: (dataset, intent) => recordStep(dataset, intent),
+      send: async (dataset, intent) => {
+        await recordStep(dataset, intent);
+        setUnanswered((state) => afterRecorded(state, dataset, intent));
+      },
       report: (report) => {
         const text = stepNoticeText(report);
         const why = report.kind === "not-confirmed" ? refusalForLog(report.error) : `waiting=${report.waiting}`;
@@ -1328,6 +1337,7 @@ export default function App() {
       const cards = clauses.length > 0 || reopened.workspace.filter === null ? clauses : [{ text: reopened.workspace.filter.predicate, enabled: true }];
       dispatch({ type: "view.saved", resource: next.dataset, values: { cards: cards.map(({ text, enabled }) => ({ text, enabled })), style: applied.style } });
       lastCommittedStyle.current = applied.style;
+      setUnanswered(unansweredAtReopen(next.dataset, reopened.check));
       projectSaver.adopt(next.dataset);
       heldProjectRef.current = { dataset: next.dataset, project: reopened.project };
       reopenViewRef.current = applied.view === null ? null : { dataset: next.dataset, view: applied.view };
@@ -1400,10 +1410,10 @@ export default function App() {
   const exportSeqRef = useRef(0);
   /** The Jobs tab's mirror of `exportRunsRef` (milestone 5 section 2.4): the standing runs' ids and cancels, in the order they were reported. Written where the runs are, and nowhere else. */
   const [exportJobs, setExportJobs] = useState<readonly ExportJob[]>([]);
-  /** The open waiting on a question. */
+  /** The open waiting on a question, or a Discard. */
   const askRef = useRef<OpenAsk | null>(null);
-  /** What stands at the question's place, or `null`: each has its own number, so that one that takes another's place is placed anew. `note` is S6. */
-  const [asking, setAsking] = useState<{ id: number; kind: OpenAsk["kind"] | "note" } | null>(null);
+  /** What stands at the question's place, or `null`: each has its own number, so that one that takes another's place is placed anew. `note` is S6. A Discard's question holds its entry's words. */
+  const [asking, setAsking] = useState<{ id: number; kind: "changes" | "export" | "note" } | { id: number; kind: "discard"; words: DiscardWords } | null>(null);
   const askSeqRef = useRef(0);
   /** The one place an open holds (`openPlace.ts`): one open at a time. */
   const [openPlace] = useState(createOpenPlace);
@@ -1447,7 +1457,7 @@ export default function App() {
   }, []);
 
   /**
-   * Whether the open of `run` may go on, asked after every picker and before the open. An open is dropped while another holds the place. Else a standing question is answered no, its open dropped with no note, and this one asks
+   * Whether the open of `run` may go on, asked after every picker and before the open. An open is dropped while another holds the place or a cancelled one of its side has not settled, with the note S6 only when no question stands: beside a standing question, a Discard's too, nothing says that it was dropped. Else a standing question is answered no, its open dropped with no note (a Discard's then removes nothing), and this one asks
    * about changes that may not be saved, then about a running export, reading the view and the exports again after each answer, and takes the place.
    * Changes come first, since "go on" at the export's question cancels at the press. An answer about changes counts for the values read when the
    * question came up: after Open anyway the view is read again, and other unsaved changes are asked about again. A save that resolves or a session that ends leaves the question standing. Another client of the kernel is not asked. Not covered, AUTONOMY section 31: a change whose reply came so shortly before the answer that the page had not rendered it is not seen and is lost; after a Cancel the open can be admitted all the same
@@ -1464,7 +1474,7 @@ export default function App() {
       askRef.current = null;
       setAsking(null);
       const marked = new Set<ExportRun>();
-      const ask = (kind: OpenAsk["kind"]) =>
+      const ask = (kind: "changes" | "export") =>
         new Promise<boolean>((answer) => {
           askRef.current = { run: run.token, kind, answer, runs: [...exportRunsRef.current.values()], marked };
           setAsking({ id: ++askSeqRef.current, kind });
@@ -1497,10 +1507,41 @@ export default function App() {
     ask.answer(false);
   }, []);
 
-  /** A choice: one row, `dataset.openOverChanges` or `dataset.openDuringExport`. "Cancel the export and go on" marks the runs before it calls their `cancel()` once, and never reads the answer. */
+  /**
+   * A Discard's question, which a recovery list asks (`RecoveryOffer`). `ask` answers any standing question no and puts this one there, in the same click; `drop` answers a Discard's question of that list no. A question replaced or dropped writes no row. Another client of the kernel is not asked.
+   * Not covered, AUTONOMY section 31: the new question's buttons are live at once, so a later press aimed from memory at a button of the question it replaced, or a mouse click where the pointer rested while a key pressed the Discard, can answer Discard. Nor is a change of the window's or the panel's inner size, or Layers closed and opened again, while it stands: the block is then placed anew, clear of a Discard pressed by pointer as it is then and not of the point of the press, so if the list has moved too, a button can come under a resting pointer, in a window of any size.
+   */
+  const [discardQuestion] = useState<DiscardQuestion>(() => ({
+    ask: (list, words) => {
+      askRef.current?.answer(false);
+      return new Promise<boolean>((answer) => {
+        const id = ++askSeqRef.current;
+        askRef.current = { kind: "discard", run: null, id, list, answer, runs: [], marked: new Set() };
+        setAsking({ id, kind: "discard", words });
+      });
+    },
+    drop: (list) => {
+      const ask = askRef.current;
+      if (ask?.kind !== "discard" || ask.list !== list) return;
+      askRef.current = null;
+      setAsking(null);
+      ask.answer(false);
+    },
+  }));
+  /** A choice at a Discard's question, by a handler of the question numbered `id` and of no other: one row, `recovery.discardAsked`. */
+  function answerDiscard(id: number, discard: boolean): void {
+    const ask = askRef.current;
+    if (ask?.kind !== "discard" || ask.id !== id) return;
+    askRef.current = null;
+    setAsking(null);
+    recordNamed("gui-action", "recovery.discardAsked");
+    ask.answer(discard);
+  }
+
+  /** A choice at an open's question (a Discard's has its own handler, `answerDiscard`): one row, `dataset.openOverChanges` or `dataset.openDuringExport`. "Cancel the export and go on" marks the runs before it calls their `cancel()` once, and never reads the answer. */
   function answerOpenAsk(cancelAndGo: boolean): void {
     const ask = askRef.current;
-    if (ask === null) return;
+    if (ask === null || ask.kind === "discard") return;
     askRef.current = null;
     setAsking(null);
     if (ask.kind === "changes") {
@@ -2536,6 +2577,25 @@ export default function App() {
   // The residency line goes when the open has ended, by whatever route, until the next admission (a-failed-first-look form, section 2.4): one test here covers every route, a status that arrives after the end included.
   const shownResidencyStatus = sessionEnded === null ? residencyStatus : null;
 
+  /** The line and the button on a filter and colours that are not yet set, in the element of the line about the changed data, which `reopenApply` raises first. */
+  const besideCondition = (condition: Condition): ReactNode => {
+    const { route, ordinal } = condition.reason;
+    const dataset = condition.generation;
+    if (route !== "reopen-notice" || ordinal !== 0 || !standing(unanswered, dataset, activeFilter, style.fillMatch)) return null;
+    // The button issues no map request and changes no view value. What it sends is read at the press: a filter marked as not applied is not sent.
+    const steps = (mark: NotAppliedMark | null) => answerSteps(unanswered, activeFilter, mark?.dataset !== dataset, style);
+    return (
+      <div className="reopen-unconfirmed">
+        <p>{UNCONFIRMED_TEXT}</p>
+        {sessionEnded === null && steps(notAppliedMark).length > 0 && (
+          <button type="button" onClick={() => steps(notAppliedMarkRef.current).forEach((step) => stepQueue.enqueue(dataset, step))}>
+            {UNCONFIRMED_BUTTON}
+          </button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <StudioLayout
       overlays={<ErrorBanner />}
@@ -2561,9 +2621,12 @@ export default function App() {
             ? { id: asking.id, note: true, keep: () => setAsking(null), render: () => <OpenNotDoneNote /> }
             : {
                 id: asking.id,
-                keep: () => answerOpenAsk(false),
+                keep: () => (asking.kind === "discard" ? answerDiscard(asking.id, false) : answerOpenAsk(false)),
                 render: (answered) =>
-                  asking.kind === "changes" ? (
+                  asking.kind === "discard" ? (
+                    // Keyed by the question's number, so that a press begun on one question never ends on the next.
+                    <DiscardAsk key={asking.id} answered={answered} words={asking.words} onKeep={() => answerDiscard(asking.id, false)} onDiscard={() => answerDiscard(asking.id, true)} />
+                  ) : asking.kind === "changes" ? (
                     <OpenOverChangesAsk answered={answered} onKeep={() => answerOpenAsk(false)} onGo={() => answerOpenAsk(true)} />
                   ) : (
                     <OpenDuringExportAsk answered={answered} onKeep={() => answerOpenAsk(false)} onCancelAndGo={() => answerOpenAsk(true)} />
@@ -2585,8 +2648,8 @@ export default function App() {
                 {actionEntry("project.save").label}
               </button>
             )}
-            <RecoveryOffer projectDataset={null} confirmOpen={confirmListOpen} openPlace={openPlace} dropOpen={dropOpen} onRecovered={handleRecovered} openInFlight={false} onOpenInFlightChange={setStartOfferOpenInFlight} />
-            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmListOpen} onRecovered={handleRecovered} openInFlight={panelOpenInFlight || startOfferOpenInFlight} onOpenInFlightChange={() => undefined} />}
+            <RecoveryOffer discardQuestion={discardQuestion} projectDataset={null} confirmOpen={confirmListOpen} openPlace={openPlace} dropOpen={dropOpen} onRecovered={handleRecovered} openInFlight={false} onOpenInFlightChange={setStartOfferOpenInFlight} />
+            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} discardQuestion={discardQuestion} projectDataset={projectOffer} confirmOpen={confirmListOpen} onRecovered={handleRecovered} openInFlight={panelOpenInFlight || startOfferOpenInFlight} onOpenInFlightChange={() => undefined} />}
             {lateCancel.map((outcome, index) => (
               <LateCancelStatement key={index} outcome={outcome} />
             ))}
@@ -2771,7 +2834,7 @@ export default function App() {
         ),
         /* The attention strip (milestone 5 section 2.3): one place, the top condition of the open on the map, rendered by the one ConditionView. The conditions below it are
          * rows of the Problems tab, and the layout's S-3 button says how many. Every attention and status item binds to admitted, the dataset on the map (section 2.4). */
-        "attention.top": attention && <ConditionView condition={attention.top} place="strip" onDismiss={dismissCondition} />,
+        "attention.top": attention && <ConditionView condition={attention.top} place="strip" onDismiss={dismissCondition} beside={besideCondition} />,
         /* The status bar, in section 2.5 order. Rider 1 (DECISIONS-PENDING.md entry 0, option (a)): the residency
          * status is NOT dismissible -- no close control, deliberately; dismissing a `.canvas-refusal` must never
          * remove it. It only clears via `nextResidencyStatus`'s own "delivery-complete" / "dataset-changed" /
@@ -2886,6 +2949,7 @@ export default function App() {
             datasetHandle={admitted.dataset}
             style={style}
             filterActive={activeFilter !== null}
+            coloursUnanswered={standing(unanswered, admitted.dataset, null, style.fillMatch)}
             getViewBox={viewBox.get}
             subscribeViewBox={viewBox.subscribe}
             stageScope={stageExportScope}
@@ -2909,7 +2973,7 @@ export default function App() {
         "activity.notices": <NoticesPanel />,
         /* Milestone 4 PR C (section 2.4): the table, keyed on the dataset like the panels above so a new open starts on the first scope. */
         /* Milestone 5 section 2.3: every condition of the open on the map, once; the strip's top is the first row, without its own element. */
-        "activity.problems": <ProblemsTab conditions={visibleConditions} notKept={conditions.notKept} onDismiss={dismissCondition} />,
+        "activity.problems": <ProblemsTab conditions={visibleConditions} notKept={conditions.notKept} onDismiss={dismissCondition} beside={besideCondition} />,
         /* Milestone 5 section 2.4: the map's feature scan while one is in flight and each export run; the scan row's Cancel is FilterPanel's own handler. */
         "activity.jobs": <JobsTab jobs={jobsFrom(scanState, exportJobs, isScanInFlight)} scanLiveness={scanLivenessText(scanState)} onCancelScan={handleCancelScan} />,
         "activity.table": admitted && (

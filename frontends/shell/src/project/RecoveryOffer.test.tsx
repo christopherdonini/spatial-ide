@@ -82,6 +82,8 @@ const recordOf = (over: Partial<RecoverableRecord> = {}): RecoverableRecord => (
 const listing = (records: RecoverableRecord[], more = false): (() => Promise<ListRecoverableResponse>) => async () => ({ records, more });
 const opened: RecoverSessionResponse = { dataset: "ds_1", opened: { session: "sr_1", check: { observed: [], admission: [] } }, steps: [{ action: "style.set", params: { property: "fillOpacity", value: 0.5 } }] };
 const refusal = (code: string, message: string) => new SkpCallError({ code, message, fields: {} });
+/** App's question before a Discard, answered yes at once. */
+const yes = { ask: async () => true, drop: () => undefined };
 
 describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () => {
   let container: HTMLDivElement;
@@ -102,9 +104,9 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
 
   const settle = () => act(async () => { for (let i = 0; i < 4; i += 1) await new Promise((resolve) => setTimeout(resolve, 0)); });
   const texts = (selector: string): string[] => [...container.querySelectorAll(selector)].map((el) => el.textContent ?? "");
-  async function mount(formatTime?: (date: Date, options: Intl.DateTimeFormatOptions) => string): Promise<void> {
+  async function mount(formatTime?: (date: Date, options: Intl.DateTimeFormatOptions) => string, discardQuestion: { ask: () => Promise<boolean>; drop: () => void } = yes): Promise<void> {
     await act(async () => {
-      root.render(<RecoveryOffer projectDataset={null} confirmOpen={async () => true} onRecovered={(...args) => void recovered.push(args)} openInFlight={false} onOpenInFlightChange={() => undefined} formatTime={formatTime} />);
+      root.render(<RecoveryOffer discardQuestion={discardQuestion} projectDataset={null} confirmOpen={async () => true} onRecovered={(...args) => void recovered.push(args)} openInFlight={false} onOpenInFlightChange={() => undefined} formatTime={formatTime} />);
     });
     await settle();
   }
@@ -139,7 +141,7 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     const dropOpen = (run: string) => (order.push(`no:${run}`), answer(false));
     mocks.discard = async () => (order.push("discard"), {});
     await act(async () => {
-      root.render(<RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} dropOpen={dropOpen} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />);
+      root.render(<RecoveryOffer discardQuestion={yes} projectDataset={null} confirmOpen={confirmOpen} dropOpen={dropOpen} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />);
     });
     await settle();
     await click(".recovery-recover");
@@ -166,6 +168,28 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     await click(".recovery-discard");
     expect(mocks.discards).toEqual([UNSAVED]);
     expect(container.querySelectorAll(".recovery-discard")).toHaveLength(1);
+  });
+
+  // RECORDED MUTATION for "T1": in `discard` (RecoveryOffer.tsx) do not await the ask (`void discardQuestion.ask(...)` with no early return). Expected failure: the kernel is called at the press.
+  it("a_press_on_discard_calls_the_kernel_for_nothing_before_the_answer", async () => {
+    for (const state of ["found", "not-found"] as const) {
+      mocks.discards = [];
+      mocks.list = listing([recordOf({ data: { state } })]);
+      let answer: (go: boolean) => void = () => undefined;
+      const ask = () => new Promise<boolean>((resolve) => (answer = resolve));
+      await act(async () => root.render(null));
+      await mount(undefined, { ask, drop: () => undefined });
+      expect(container.querySelectorAll(".recovery-recover"), "with Recover, and Discard alone").toHaveLength(state === "found" ? 1 : 0);
+      await click(".recovery-discard");
+      expect([mocks.discards, mocks.recovers], "nothing before the answer").toEqual([[], []]);
+      await act(async () => answer(false));
+      await settle();
+      expect([mocks.discards, container.querySelectorAll(".recovery-discard").length], "at no the entry is as it was").toEqual([[], 1]);
+      await click(".recovery-discard");
+      await act(async () => answer(true));
+      await settle();
+      expect(mocks.discards, "at yes").toEqual([UNSAVED]);
+    }
   });
 
   // RECORDED MUTATION for S-3: Recover is shown for a `not-found` entry. Expected failure: a Recover control stands.
@@ -316,7 +340,7 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
       Object.assign(mocks, { listed: [], logs: [] });
       n += 1;
       await act(async () => {
-        root.render(<RecoveryOffer key={n} projectDataset={projectDataset} confirmOpen={async () => true} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />);
+        root.render(<RecoveryOffer discardQuestion={yes} key={n} projectDataset={projectDataset} confirmOpen={async () => true} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />);
       });
       await settle();
     };
@@ -355,7 +379,7 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     await act(async () => {
       root.render(
         <StrictMode>
-          <RecoveryOffer projectDataset={null} confirmOpen={async () => true} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />
+          <RecoveryOffer discardQuestion={yes} projectDataset={null} confirmOpen={async () => true} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />
         </StrictMode>
       );
     });

@@ -4,7 +4,7 @@
 
 // E2E TEST SURFACE (e2e/README.md) -- E-RECOVER of the recovery offer (B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md, section 4): a session an
 // earlier run left behind is offered at the next start, Recover brings its filter and style back, the next step continues that record, and
-// Discard removes it. A1 and A2: after a Discard or a Recover, a second click at the same point reaches no record
+// Discard asks, and its answer removes it. A1 and A2: after a Discard or a Recover, a second click at the same point reaches no record
 // (AN-ANSWERED-RECORD-KEEPS-ITS-PLACE-IN-THE-RECOVERY-LIST-FULL-PREREGISTRATION.md, section 5). Sibling to `recording.mjs` (same scratch store, same kill) and `reopen.mjs` (the same read of the applied workspace).
 //
 // **One scratch store, a launch for each step and for each record that A1 and A2 need.** LOCALAPPDATA is set to a fresh folder before lib.mjs is loaded, so every app this suite launches
@@ -35,8 +35,10 @@ const PREDICATE = "zone = 'residential'";
 const SET_COLOUR = "#112233";
 const NEXT_OPACITY = "0.5";
 const MOUNT_READY_TIMEOUT_MS = 90_000;
-/** The stated wait between the second click and the count of the Console's rows. */
+/** The stated wait after a press, before what it may have done is counted. */
 const SETTLE_MS = 3_000;
+/** A question before a Discard that stands: an answered one loses the class. */
+const QUESTION = ".panel-question .discard-ask";
 
 function dropScratch() {
   try {
@@ -229,9 +231,26 @@ async function commandRows(page, command) {
   return read();
 }
 
+const questions = (page) => page.evaluate((q) => document.querySelectorAll(q).length, QUESTION);
+
+/** A1: after the first press, a second at the same point asks again, and removes nothing; then the question is answered with Discard. */
+async function pressAgainThenAnswer(page, point) {
+  await page.waitForSelector(QUESTION, { timeout: 10_000 });
+  const under = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className ?? null, point);
+  if (under !== "recovery-discard") throw new Error(`with the question standing, the pressed point holds ${JSON.stringify(under)}, not the entry's Discard`);
+  await page.mouse.click(...point);
+  // Both questions have the same words in the same element. The press gave the focus to the list's button, and only a new question takes it back.
+  const again = await waitForCondition(() => page.evaluate(() => document.activeElement?.classList.contains("panel-question") === true), (v) => v === true, 5_000);
+  if (!again.ok) throw new Error("the second press brought no new question: the focus is not on the block");
+  await sleep(SETTLE_MS);
+  const standing = await questions(page);
+  if (standing !== 1 || folders().length !== 2) throw new Error(`after two presses expected one question and two record folders; saw ${standing} and ${folders().length}`);
+  await page.click(`${QUESTION} .discard-ask-go`);
+}
+
 /**
- * A1 and A2: a mouse press on the first entry's button, and once the page shows its answer a second one at the same point.
- * RECORDED MUTATION for A1 and A2: the change taken out (the answered entry leaves the list). Expected failure: a second row of the pressed command.
+ * A1 and A2: A1, two mouse presses on the first entry's Discard, each of which asks, then the answer, then a press at the same point; A2, a mouse press on the first entry's Recover, and once the page shows its answer a second one at the same point.
+ * RECORDED MUTATION for A1 and A2: the change taken out (the answered entry leaves the list). Expected failure: A2, a second row of the pressed command; A1, a question after the last press.
  */
 async function stepSecondClick(ctx, { label, width, button, command, other, openFirst }) {
   while (folders().length < 2) await makeRecord(ctx);
@@ -260,6 +279,7 @@ async function stepSecondClick(ctx, { label, width, button, command, other, open
     const point = [pressed.x + pressed.width / 2, pressed.y + pressed.height / 2];
     const clickedAt = Date.now();
     await page.mouse.click(...point);
+    if (command === "discard_recoverable") await pressAgainThenAnswer(page, point);
     await page.waitForFunction(
       (b) => document.querySelectorAll(`.recovery-offer ${b}`).length === 1 && !document.querySelector(`.recovery-offer ${b}`).disabled,
       button,
@@ -270,11 +290,14 @@ async function stepSecondClick(ctx, { label, width, button, command, other, open
     await page.mouse.click(...point);
     await sleep(SETTLE_MS);
     const after = await readEntries(page);
+    const asked = await questions(page);
     const rows = await commandRows(page, command);
     const otherRows = await commandRows(page, other);
-    const facts = `${JSON.stringify(sizes)}; point ${JSON.stringify(point)}; answer on the page ${answeredMs}ms after the first click; before ${JSON.stringify(before)}; answered ${JSON.stringify(answered)}; ${SETTLE_MS}ms after the second click ${JSON.stringify(after)}; ${command} rows ${JSON.stringify(rows)}; ${other} rows ${JSON.stringify(otherRows)}; record folders ${folders().length}`;
+    const facts = `${JSON.stringify(sizes)}; point ${JSON.stringify(point)}; answer on the page ${answeredMs}ms after the first click; before ${JSON.stringify(before)}; answered ${JSON.stringify(answered)}; ${SETTLE_MS}ms after the second click ${JSON.stringify(after)}; ${command} rows ${JSON.stringify(rows)}; ${other} rows ${JSON.stringify(otherRows)}; record folders ${folders().length}; questions ${asked}`;
     console.log(`[${label}] facts: ${facts}`);
 
+    if (asked !== 0) throw new Error(`the press after the answer brought a question`);
+    // One row in the whole launch: for A1, neither of the two presses before the answer discarded anything.
     if (rows.length !== 1 || rows[0] !== "ok") throw new Error(`expected one ${command} row, ok; saw ${JSON.stringify(rows)}`);
     if (otherRows.length !== 0) throw new Error(`expected no ${other} row; saw ${JSON.stringify(otherRows)}`);
     const [first, second] = after;
@@ -337,13 +360,17 @@ async function stepRecover(ctx) {
   return `offered ${JSON.stringify(offered)}; the filter and fill colour came back; the next step's parent is the last kept id`;
 }
 
-/** RUN-3: Discard removes the record's folder. */
+/** RUN-3: Discard asks, and its answer removes the record's folder. */
 async function stepDiscard(ctx) {
   const session = await launch("RUN-3");
   ctx.sessions.push(session);
   const { page } = session;
   await readOffer(page);
   await page.click(".recovery-offer .recovery-discard");
+  await page.waitForSelector(QUESTION, { timeout: 10_000 });
+  await sleep(SETTLE_MS);
+  if (!existsSync(join(STORE_ROOT, ctx.folder))) throw new Error(`${ctx.folder} is gone before the question is answered`);
+  await page.click(`${QUESTION} .discard-ask-go`);
   const gone = await waitForCondition(() => page.evaluate(() => document.querySelectorAll(".recovery-entry").length), (n) => n === 0, 10_000);
   if (!gone.ok) throw new Error("the entry stayed in the offer after Discard");
   const removed = await waitForCondition(() => existsSync(join(STORE_ROOT, ctx.folder)), (exists) => exists === false, 10_000);
