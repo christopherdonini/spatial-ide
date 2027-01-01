@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `bf22602b15fc1a0d978769a3a1436967b6788533204e46b10bab5383f636b4ea`) at `2027-01-01T03:50:01.990Z`.
+Generated from `PLAN.yaml` (sha256 `187d58250596a31372c3253230e0b94c6ff04c3c69cc147ecd614187699072b7`) at `2027-01-01T04:20:13.493Z`.
 
 ## 1. Next
 
@@ -290,7 +290,6 @@ Generated from `PLAN.yaml` (sha256 `bf22602b15fc1a0d978769a3a1436967b6788533204e
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
 - **the-next-release-page-what-the-old-quickstart-said** — The page of the next release: what the old QUICKSTART said and the one of v0.2.0 does not, and where the README sends its reader (phase `prototype`) — never queued until placed
-- **the-protocol-document-says-what-the-kernel-holds-in-memory-of-a-step** — The protocol document says what the kernel holds in memory of a recorded step (phase `prototype`) — never queued until placed
 - **the-filing-tools-privacy-screen-reads-compressed-pixels-as-text** — The privacy screen of the filing tool reads compressed pixels as text (phase `prototype`) — never queued until placed
 - **two-comments-that-name-a-place-the-code-has-left** — Two comments that name a place the code has left: a recorded mutation in the publish module and a pointer by line into the error file (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
