@@ -1347,7 +1347,7 @@ The texts that a filter admits widen by `Date32` columns (§7.3) and by one form
 
 ### Note: the app's session log may hold two kinds of handles (2027-01-02; no literal change)
 
-`skp/0.23` stands; no literal is bumped and no fixture changes. §3 said without exception that no handle may be written to disk or logged, while lines of the app's session log hold the handles of streams and datasets. §3 gains one exception, for that log and for those two kinds alone (docs/09, "The session log"). The rest of the rule stays, and no request, reply or refusal changes. §3 is brought current in place.
+`skp/0.23` stands; no literal is bumped and no fixture changes. §3 said without exception that no handle may be written to disk or logged, while lines of the app's session log hold the handles of streams and datasets. §3 gains one exception, for that log and for those two kinds alone (docs/09, "The session log"). It does not cover one line on standard error that holds a dataset's handle, nor the page's own console, which gets both kinds: there §3 is not kept on the day of this note. The rest of the rule stays, and no request, reply or refusal changes. §3 is brought current in place.
 
 ## 9. Attribute projection on `viewport_query`
 
