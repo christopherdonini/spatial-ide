@@ -3270,3 +3270,13 @@ Fill in after running Part AU. Put each answer under its line as whole fenced li
 - **AU2 (the same):**
 - **AU3:**
 - **Which folder held the renumbered edition, as you judge it (before you are told):**
+
+## Part AV — a click that finds nothing while the view fills (a-click-that-finds-nothing-while-the-view-is-still-filling)
+
+This Part is row AV1 of section 6 of `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, with a blank result log. It is run on Windows, and is owed on macOS too.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AV1 | Open `100k-happy-path.parquet` and zoom in until the readout under the pointer names a parcel. With Navigate, click a parcel. Drag the map downwards again and again without waiting, until it shows ground where no parcel is drawn yet, and click there at once. | **Watch:** the Feature tab keeps the parcel and says that the map may not have shown everything. If it says "no feature there", that ground had loaded first: click a parcel and try further on. Wait for "Showing all features in view." and click an empty place: the parcel goes. |
+
+**Result log** — date run, run by, build commit, **AV1 (verbatim):**
