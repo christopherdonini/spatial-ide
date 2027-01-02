@@ -1119,8 +1119,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   onClickPickRef.current = onClickPick;
   const isPlaceWholeRef = useRef(isPlaceWhole);
   isPlaceWholeRef.current = isPlaceWhole;
-  /** Set while rows that `pushTileBatch` took in wait for their drawing: no place is then known to be whole. Two gaps stay: deck updates its layers in its own frame after `render()`, and a batch let go can stay on
-   * the screen until the next drawing. A click in either gives the "no drawn feature" line and keeps the inspected feature. */
+  /** Set while rows that `pushTileBatch` took in wait for their drawing: no place is then known to be whole. Two gaps stay: deck updates its layers in its own frame after `render()`, so a click in between may still miss a row; and a batch let go can
+   * stay on the screen until the next drawing, where a click gives the "no drawn feature" line and keeps the inspected feature. */
   const undrawnRowsRef = useRef(false);
   const highlightRef = useRef(highlight);
   highlightRef.current = highlight;

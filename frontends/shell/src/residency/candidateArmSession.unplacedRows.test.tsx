@@ -1140,6 +1140,12 @@ describe("whether a click's place is whole", () => {
     lookLimit.lowered = 2;
     const limited = await freshRig();
     await limited.open();
+    await limited.drain();
+    await limited.move(FAR);
+    await limited.drain();
+    limited.end(limited.asks.at(-1)!.stream, countedEnd(0n, false));
+    await settle();
+    expect(isWhole(limited, wholeTile(limited)), "setup: answered, the tile is whole").toBe(true);
     expect.soft(isWhole(limited, OFF), "a first look at its limit").toBe(false);
   });
 });
