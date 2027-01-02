@@ -216,6 +216,12 @@ SessionRef     "sr_" + 32 lowercase hex   kernel-minted, OS CSPRNG (skp/0.5, ADR
 All four are session-scoped and non-persistable. None may be written to disk, logged, or reused
 across a process restart — docs/11's ResourceRef model and ADR-016's "stability across reopen" OPEN
 block are both unsatisfied, so no handle may address a feature or dataset across sessions.
+
+**One exception, for the app's own session log alone (docs/09, "The session log"):** its lines may
+hold a `DatasetHandle` and a `StreamHandle`, so that one stream can be followed when a fault is
+looked for. It covers no other file and no other log, and no handle is used again after a restart.
+For a `CancelKey` and a `SessionRef` the whole rule stays: neither may be written to disk or logged.
+
 `protocol/data-plane`'s own `OperationId`/`StreamId` are transport-internal instrument identities,
 not SKP handles, and are never used to join anything but the harness's own logs off the wire
 (ADR-004 Amendment 4's "not forbidden" clause).
@@ -1338,6 +1344,10 @@ The texts that a filter admits widen by `Date32` columns (§7.3) and by one form
 ### Note: a save after an open over a changed file leaves out the time stamp (2027-01-01; no literal change)
 
 `skp/0.23` stands; no literal is bumped and no fixture changes. After an `open_project` whose `check` named a difference in `observed`, the recorded time stamp is the state `not-reported` if the saved workspace holds a filter and no `filter.apply` step has been recorded since that open, or holds a `fillColor` match and no `style.set` step on `fillColor` has been recorded since that open (ADR-036 §5 and its amendment on the time stamp). No key, value or command is added or removed, and no request, reply or refusal changes. §11.3 is brought current in place.
+
+### Note: the app's session log may hold two kinds of handles (2027-01-02; no literal change)
+
+`skp/0.23` stands; no literal is bumped and no fixture changes. §3 said without exception that no handle may be written to disk or logged, while lines of the app's session log hold the handles of streams and datasets. §3 gains one exception, for that log and for those two kinds alone (docs/09, "The session log"). It does not cover one line on standard error that holds a dataset's handle, nor the page's own console, which gets both kinds: there §3 is not kept on the day of this note. The rest of the rule stays, and no request, reply or refusal changes. §3 is brought current in place.
 
 ## 9. Attribute projection on `viewport_query`
 

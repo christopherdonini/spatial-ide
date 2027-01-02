@@ -13,6 +13,7 @@
 //! All four kinds are session-scoped and non-persistable: none may be written to disk, logged, or
 //! reused across a process restart (docs/11's ResourceRef model and ADR-016's
 //! "stability across reopen" OPEN block are both unsatisfied).
+//! SKP-V0.md §3 states the one exception: the app's session log, for two of these kinds.
 
 use std::fmt;
 
