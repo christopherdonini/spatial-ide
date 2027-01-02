@@ -16,11 +16,11 @@ export interface QuestionPlace {
   maxHeight: number;
 }
 
-/** The form's one constant: what the block leaves free between itself and the pressed control. */
+/** The form's one constant: what the block leaves free between itself and the box of the press. */
 const CLEAR_PX = 8;
 
 /**
- * The end of the panel on the side of the pressed button that has more room, and at most that room, never more than the panel's height, less `CLEAR_PX`.
+ * The end of the panel on the side of the box of the press that has more room, and at most that room, never more than the panel's height, less `CLEAR_PX`.
  * With no press, or with as much room on each side, the bottom. In a window too low for the block's two buttons on either side, they cannot both be
  * shown inside it (Amendment 2, item 3), and a little above that few or no lines of its text show. Escape keeps while the focus is in the block, not after a press elsewhere; a higher window brings the buttons back.
  */

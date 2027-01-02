@@ -187,6 +187,7 @@ describe("the question in the Layers panel", () => {
   });
 
   // RECORDED MUTATION for "P8": in StudioLayout.tsx give PanelQuestion `hidden={false}`. Expected failure: the block shows while Layers is closed.
+  // Second: L (above "placed from the box of the press"). Expected failure: top, 568 px.
   it("P8: Layers closed under a question: the block is hidden and nothing is answered; opened again, the same block at the same place", () => {
     press(".low");
     ask(1);
@@ -205,8 +206,8 @@ describe("the question in the Layers panel", () => {
     });
   });
 
-  // RECORDED MUTATION for "P9": in PanelQuestion.tsx keep the standing question's end at a change of size (the two listeners, of `resize` and of the panel's observer, call a function that works out the height for the end it has);
-  // second: do not observe the panel. Expected failure: the old end, or the old place.
+  // RECORDED MUTATION for "P9": in PanelQuestion.tsx keep the standing question's end at a change of size (the two listeners, of `resize` and of the panel's observer, call a function that works out the height for the end it has).
+  // Expected failure: the old end. Second: L. Expected failure: top, 348 px.
   it("P9: end and height are worked out again when the window or the panel changes size", () => {
     const boxes = { ...SPANS };
     const observed = new Map<Element, () => void>(); // a stand-in that reports only for an element handed to `observe`
@@ -241,6 +242,7 @@ describe("the question in the Layers panel", () => {
   });
 
   // RECORDED MUTATION for "Q14": in PanelQuestion.tsx give a following question its buttons at once (mark no button off, and stop no click on the spot). Expected failure: they are not off.
+  // RECORDED MUTATION for "Q14" (Amendment 4, item 3): L (above "placed from the box of the press"). Expected failure: the other end, bottom.
   it("Q14: a question that follows an answered one takes its end and height, and its buttons are off until the pointer has left the pressed spot or a key is pressed", () => {
     const added = { "panel-question": [500, 712], "open-during-export-keep": [640, 660] } as const;
     for (const [name, span] of Object.entries(added)) SPANS[name] = [...span];
@@ -283,8 +285,7 @@ describe("the question in the Layers panel", () => {
     }
   });
 
-  // RECORDED MUTATION for "Q14" (Amendment 4, item 3): in PanelQuestion.tsx let a following question take its place from the button's box as it is now. Expected failure: the other end, bottom.
-  // RECORDED MUTATION for "Q14, second case": in PanelQuestion.tsx place a following question from the last press. Expected failure: bottom, 597 px.
+  // RECORDED MUTATION for "Q14, second case": in PanelQuestion.tsx `(placedRef.current?.press ?? null)` becomes `lastPressRef.current`. Expected failure: bottom, 597 px.
   it("Q14, second case: a following question stands where the answered one stood, whatever was pressed since", () => {
     press(".low");
     ask(1);
@@ -348,7 +349,7 @@ describe("the question in the Layers panel", () => {
     });
   });
 
-  // RECORDED MUTATION for "Q23": in PanelQuestion.tsx let `pressedSpan` always read the box now. Expected failure: bottom, 672 px.
+  // RECORDED MUTATION for "Q23": L (above "placed from the box of the press"). Expected failure: bottom, 672 px.
   it("Q23: the pressed button is gone: the question, and the one that follows it, stand by where it stood under the panel's top", () => {
     laidOut({}, () => {
       press(".low");

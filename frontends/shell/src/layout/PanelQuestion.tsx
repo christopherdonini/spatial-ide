@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// A question that stands in the visible Layers panel, at the end away from the last button pressed in it, or at the bottom when no press is held (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 2.1).
+// A question that stands in the visible Layers panel, at the end away from the place of the last press of a button in it, or at the bottom when no press is held (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 2.1; THE-QUESTION-BLOCK-AND-THE-PLACE-THAT-WAS-PRESSED-FULL-PREREGISTRATION.md, section 2.1). The button is not read again: when the list moves, the block can lie over it.
 // StudioLayout draws it directly after the Layers aside, outside the panel's scroller, so that nothing in the panel moves.
 //
 // A question that follows while an answered block stands, the note among them, stands where that one stood: it is placed from the same box, that of the button pressed before the answered question.
 // If the pointer then stands in the box of the button that answered, the buttons are off and a click there presses nothing until the pointer is seen outside that box, or a key is pressed, so that the
 // second click of a double click answers nothing. Until then the block is also at least as high as the answered one was, within its greatest height (Amendment 4).
-// A live question that nobody has answered and that another replaces when a picker returns is another matter: the new one is live at once. After an answer by pointer, a following question of the other kind has new buttons, so Escape at it gives the focus to the map (Amendment 4, item 2 (h)).
+// A live question that nobody has answered and that another replaces when another open is asked for or a Discard of the recovery list is pressed is another matter: the new one is live at once. After an answer by pointer, a following question of the other kind has new buttons, so Escape at it gives the focus to the map (Amendment 4, item 2 (h)).
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
@@ -33,9 +33,8 @@ interface PanelQuestionProps {
   returnFocus: (held: Element | null) => void;
 }
 
-/** A press in the panel: the control, its box then, and where the panel began then. With no control: the box a question was last placed from, for the one that follows it. */
+/** A press of a button in the panel: its box then, and where the panel began then. */
 interface Press {
-  control: Element | null;
   box: Span;
   panelTop: number;
 }
@@ -48,11 +47,9 @@ interface Answer {
 
 const within = (box: DOMRect, at: { clientX: number; clientY: number }) => at.clientX >= box.left && at.clientX < box.right && at.clientY >= box.top && at.clientY < box.bottom;
 
-/** The pressed control's box now; if it is gone or out of the panel's view, or there is no control to ask, where the box stood under the panel's top. */
+/** The box of the press, under the panel's top as it is now. The button itself is not read again. */
 function pressedSpan(press: Press | null, panel: Span): Span | null {
   if (press === null) return null;
-  const now = press.control?.isConnected ? press.control.getBoundingClientRect() : null;
-  if (now !== null && now.bottom > panel.top && now.top < panel.bottom) return now;
   const shift = panel.top - press.panelTop;
   return { top: press.box.top + shift, bottom: press.box.bottom + shift };
 }
@@ -60,8 +57,8 @@ function pressedSpan(press: Press | null, panel: Span): Span | null {
 export function PanelQuestion({ question, panelRef, hidden, returnFocus }: PanelQuestionProps) {
   const blockRef = useRef<HTMLDivElement>(null);
   const lastPressRef = useRef<Press | null>(null);
-  /** The question that is placed, the press it was placed from, and the box last used for it, with the panel's top then. */
-  const placedRef = useRef<{ id: number; press: Press | null; used: Press | null } | null>(null);
+  /** The question that is placed, and the press it was placed from. */
+  const placedRef = useRef<{ id: number; press: Press | null } | null>(null);
   const heldRef = useRef<Element | null>(null);
   const lastRef = useRef<PanelQuestionSpec | null>(null);
   const [place, setPlace] = useState<QuestionPlace>({ side: "bottom", maxHeight: 0 });
@@ -94,7 +91,7 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
       }
       const control = target.closest("button");
       if (control === null) return;
-      lastPressRef.current = { control, box: control.getBoundingClientRect(), panelTop: panel.getBoundingClientRect().top };
+      lastPressRef.current = { box: control.getBoundingClientRect(), panelTop: panel.getBoundingClientRect().top };
     };
     const onKeyDown = () => {
       lastPressRef.current = null;
@@ -118,15 +115,13 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
       const placed = placedRef.current;
       if (placed === null) return;
       const box = panel.getBoundingClientRect();
-      const span = pressedSpan(placed.press, box);
-      placed.used = span === null ? null : { control: null, box: span, panelTop: box.top };
-      setPlace(placeQuestion(box, span));
+      setPlace(placeQuestion(box, pressedSpan(placed.press, box)));
     };
     if (placedRef.current?.id !== id) {
       const followed = answeredRef.current;
       answeredRef.current = null;
-      // One that follows an answered block, or comes while the spot is still off, takes the box last used; any other, the last press.
-      placedRef.current = { id, press: followed === null && off === null ? lastPressRef.current : (placedRef.current?.used ?? null), used: null };
+      // One that follows an answered block, or comes while the spot is still off, takes the press that the one before it was placed from; any other, the last press.
+      placedRef.current = { id, press: followed === null && off === null ? lastPressRef.current : (placedRef.current?.press ?? null) };
       read();
       if (followed !== null) setOff(within(followed.spot, pointerRef.current) ? followed : null);
       if (!isNote) {
