@@ -13,7 +13,7 @@ import { act, forwardRef, useImperativeHandle } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Four times the runner's own limit: beside a compile that keeps every processor busy, these tests were cut off at 5 seconds with no assertion failed
+// Four times the runner's own limit: beside a compile that keeps every processor busy, one of these tests was cut off at 5 seconds in three runs of five, with no assertion failed
 // (state/consults/2027-01-02-the-test-of-the-not-applied-line-timed-on-a-quiet-machine-custodian-run.md, its second part).
 vi.setConfig({ testTimeout: 20_000 });
 
