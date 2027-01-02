@@ -1681,7 +1681,7 @@ fn a_name_that_ends_in_a_full_stop_lands_as_before() {
 
 /// The request's own path is read to resolve it, once in each of two places, and nowhere else.
 /// This counts words in the source files, so it cannot see a read through another name.
-// RECORDED MUTATION: `run_inner` reads `req.destination` once; expected failure: the assert_eq.
+// RECORDED MUTATION: `run_inner` reads `req.destination` once, or `publish_unguarded` reads it a second time; expected failure: the assert_eq.
 #[test]
 fn the_requests_own_destination_is_read_in_two_places() {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");

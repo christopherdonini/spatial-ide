@@ -4094,7 +4094,7 @@ mod tests {
     }
 
     /// The link in the picked path is pointed at a second folder while the source is read again.
-    // RECORDED MUTATION: the kernel's `Staging::create` is given `&req.destination`; expected failure: the assert that the second folder is empty.
+    // RECORDED MUTATION: the kernel's `Staging::create` is given `&req.destination`; expected failure: the assert that the outcome is a success.
     #[test]
     fn a_link_changed_while_the_source_is_read_again_never_moves_the_export() {
         let (_guard, d, log) = logged_workspace("link-changed-at-verify");
