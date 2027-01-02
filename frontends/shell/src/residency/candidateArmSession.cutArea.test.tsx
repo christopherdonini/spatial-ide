@@ -185,8 +185,14 @@ async function openRig(lookRows: Row[] = [{ id: 1n, box: FIRST_LOOK_BOX }]) {
   };
   const tileOf = new Map<string, string>();
   const queryKeys: string[] = [];
+  let looks = 0;
   viewportQueryMock.mockReset().mockImplementation((_dataset: string, bbox: unknown) => {
-    if (bbox === null) return Promise.resolve({ stream: "sh_first" });
+    if (bbox === null) {
+      looks += 1;
+      const stream = looks === 1 ? "sh_first" : `sh_look${looks}`;
+      answered.add(stream); // a later look stays open until its test ends it, and no drive answers it
+      return Promise.resolve({ stream });
+    }
     const key = keyOfWire(bbox as { xmin: string; ymin: string });
     queryKeys.push(key);
     const stream = `sh_t${tileOf.size + 1}`;
@@ -222,6 +228,15 @@ async function openRig(lookRows: Row[] = [{ id: 1n, box: FIRST_LOOK_BOX }]) {
     frame: frame!,
     level: session.manager.activeLevel,
     handleFor: (tileKey: string) => outstanding().find((h) => keyOf(h) === tileKey),
+    /** The reissue a filter Apply makes; returns the handle of its look, which is left open. */
+    reissue: async (): Promise<string> => {
+      await act(async () => void (await session.reissueUnrestricted(null, { predicate: "id > 0", dialect: "duckdb-expr/0" })));
+      return `sh_look${looks}`;
+    },
+    fail: (handle: string) => {
+      act(() => sinkFor(handle).onTerminal({ kind: "ProducerFailed", detail: "engine.wkb: a point cut short" }));
+      answered.add(handle);
+    },
     deliver: (handle: string, rows: Row[]) => act(() => sinkFor(handle).onBatch(rowsIpc(rows), true)),
     end: (handle: string) => {
       act(() => sinkFor(handle).onTerminal({ kind: "Completed", detail: "" }));
@@ -503,5 +518,143 @@ describe("an area cut at the render budget", () => {
     await answer(rig, T, tRows);
     expect(rig.ids(), "row 2 is held").toEqual([1, 2, 31, 32, 33, 34, 35]);
     expect(rig.words(), "the status line says the view is complete").toMatch(COMPLETE);
+  });
+});
+
+const BUDGET_NO_ENDING = new RegExp(`${BUDGET_LINE.trimEnd()}$`);
+const FAILED = /^Filling has finished for this view, but part of this view failed to load; pan or zoom to retry\.$/;
+
+describe("the budget sentence where no area waits for room", () => {
+  /** A filter's reissue with its look held open; A filled; T cut in the view over A and T; back to the view inside A, where nothing is left to fetch. */
+  async function backOverAWhileTheLookRuns() {
+    const rig = await openRig();
+    const scene = makeScene(rig);
+    const look = await rig.reissue();
+    rig.deliver(look, [{ id: 1n, box: FIRST_LOOK_BOX }]);
+    await rig.showExactly(scene.sA);
+    await rig.drain((handle) => { rig.deliver(handle, scene.a.slice(0, 3)); rig.end(handle); });
+    expect([rig.queries(A), rig.held(), rig.session.manager.overBudget], "setup: A is filled and the flag is down").toEqual([1, 16, false]);
+    await rig.showExactly(scene.sAT);
+    rig.deliver(rig.handleFor(T)!, [...scene.t, scene.big]);
+    await settle();
+    expect([rig.held(), rig.isCut(T), rig.session.manager.overBudget], "setup: the cap cut T and the flag is up").toEqual([36, true, true]);
+    expect(rig.words(), "setup: the budget line").toMatch(BUDGET_NO_ENDING);
+    await rig.showExactly(scene.sA);
+    expect([rig.session.manager.overBudget, rig.session.manager.trackedTileCount, rig.queries(A), rig.queries(T)], "setup: back over A the flag is down and no area is asked for").toEqual([false, 0, 1, 1]);
+    expect(cancelMock.mock.calls.map((c) => String(c[0])), "setup: the look still runs: not cancelled, and not ended by this test").not.toContain(look);
+    return { rig, scene, look };
+  }
+
+  // Holds today's behaviour, which is wrong: form THE-BUDGET-SENTENCE-WHERE-NO-AREA-WAITS-TWO-PAGE-TESTS-PREREGISTRATION.md, node the-over-budget-sentence-the-cases-that-are-left.
+  // RECORDED MUTATION (BS1, that form): in `handleViewportChange`, `if (manager.trackedTileCount > 0 || unplaced.kind === "running")` becomes `if (true)`.
+  // OBSERVED AT 53ca5f6fc63a0bbd9a2af8abccf09960a8103e1c (mutation BS1): AssertionError: the budget line stands over the loaded area: expected '(the status line shows nothing)' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  it("budget sentence, B1: today, and wrongly, back over a loaded area while a reissue's look runs the line still names the render budget", async () => {
+    const { rig } = await backOverAWhileTheLookRuns();
+    expect(rig.words(), "the budget line stands over the loaded area").toMatch(BUDGET_NO_ENDING);
+  });
+
+  // Holds today's behaviour, which is wrong: form THE-BUDGET-SENTENCE-WHERE-NO-AREA-WAITS-TWO-PAGE-TESTS-PREREGISTRATION.md, node the-over-budget-sentence-the-cases-that-are-left.
+  // RECORDED MUTATION (BS1, that form), as beside B1.
+  // OBSERVED AT 53ca5f6fc63a0bbd9a2af8abccf09960a8103e1c (mutation BS1): AssertionError: the budget line still stands: expected '(the status line shows nothing)' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  it("budget sentence, B2: today, and wrongly, a look batch cut outside the view then leaves the line on the render budget", async () => {
+    const { rig, scene, look } = await backOverAWhileTheLookRuns();
+    const raised = overBudgetEvents(rig.events).length;
+    const outside = { id: 99n, box: { ...scene.big.box, xmin: scene.big.box.xmin + 4 * (scene.sA.xmax - scene.sA.xmin), xmax: scene.big.box.xmax + 4 * (scene.sA.xmax - scene.sA.xmin) }, vertices: 40 };
+    expect(outside.box.xmin, "setup: the row lies outside the view shown").toBeGreaterThan(scene.sA.xmax);
+    rig.deliver(look, [outside]);
+    await settle();
+    expect([rig.held(), rig.ids().includes(99)], "setup: the cap cut the batch: T was let go and the row is not held").toEqual([16, false]);
+    expect([rig.session.manager.overBudget, overBudgetEvents(rig.events).length - raised], "the cut raises no flag and sends no over-budget status").toEqual([false, 0]);
+    expect(rig.words(), "the budget line still stands").toMatch(BUDGET_NO_ENDING);
+  });
+
+  // Holds today's behaviour, which is wrong: form THE-BUDGET-SENTENCE-WHERE-NO-AREA-WAITS-TWO-PAGE-TESTS-PREREGISTRATION.md, node the-over-budget-sentence-the-cases-that-are-left.
+  // RECORDED MUTATION (BS1, that form), as beside B1.
+  // OBSERVED AT 53ca5f6fc63a0bbd9a2af8abccf09960a8103e1c (mutation BS1): AssertionError: the budget line over a view that is filling: expected '(the status line shows nothing)' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  it("budget sentence, B3: today, and wrongly, the line names the render budget through the fill of a later move, until the look ends", async () => {
+    const { rig, scene, look } = await backOverAWhileTheLookRuns();
+    await rig.showExactly(scene.sV);
+    expect([rig.queries(V), rig.session.manager.overBudget], "setup: V is asked for with the flag down").toEqual([1, false]);
+    expect(rig.words(), "the budget line over a view that is filling").toMatch(BUDGET_NO_ENDING);
+    await answer(rig, V, scene.v);
+    expect(rig.words(), "V has ended and the look runs").toMatch(BUDGET_NO_ENDING);
+    rig.end(look);
+    await settle();
+    expect(rig.words(), "the look has ended too: the view reads complete").toMatch(COMPLETE);
+  });
+
+  /** One set of rows for the three below: the view over A, T and V, where A's 4 rows and V's 1 are filled and the cap cuts T's fifth. */
+  async function cutTBesideAandV() {
+    const rig = await openRig();
+    const scene = makeScene(rig);
+    const rowsFor: Record<string, Row[]> = { [A]: scene.a.slice(0, 4), [V]: scene.v.slice(0, 1) };
+    await rig.showExactly(scene.six);
+    await rig.drain((handle, key) => { if (rowsFor[key]) rig.deliver(handle, rowsFor[key]); rig.end(handle); }, [T]);
+    rig.deliver(rig.handleFor(T)!, scene.t);
+    await settle();
+    expect([rig.held(), rig.isCut(T), rig.session.manager.overBudget], "setup: 40 vertices held, T is cut, the flag is up").toEqual([40, true, true]);
+    return { rig, scene };
+  }
+
+  /** T is asked for again in a view with room, and that stream fails after rows T holds already; then the view over A and T, whose areas hold 36. */
+  async function failedThenOverAandT() {
+    const { rig, scene } = await cutTBesideAandV();
+    await rig.showExactly(scene.s);
+    expect([rig.queries(T), rig.session.manager.overBudget], "setup: with room T is asked for again").toEqual([2, false]);
+    rig.deliver(rig.handleFor(T)!, scene.t.slice(0, 4));
+    rig.fail(rig.handleFor(T)!);
+    await settle();
+    expect([rig.words().match(FAILED) !== null, rig.isCut(T)], "setup: the failed line, and T keeps its cut mark").toEqual([true, true]);
+    expect(rig.ids(), "setup: the look's row, A's 4 and T's 4 are 36 vertices; V's row 51 lies outside A and T").toEqual([1, 11, 12, 13, 14, 31, 32, 33, 34, 51]);
+    await rig.showExactly(scene.sAT);
+    expect([rig.queries(T), rig.session.manager.overBudget, rig.held()], "setup: T is asked for, then the flag goes up").toEqual([3, true, 40]);
+    return { rig, scene };
+  }
+
+  // Holds today's behaviour, which is wrong: form THE-BUDGET-SENTENCE-WHERE-NO-AREA-WAITS-TWO-PAGE-TESTS-PREREGISTRATION.md, node the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move.
+  // RECORDED MUTATION (BS2, that form): in the `onTerminal` the session gives the manager, the failed end also runs `manager.setOverBudget(false)`.
+  // OBSERVED AT 53ca5f6fc63a0bbd9a2af8abccf09960a8103e1c (mutation BS2): AssertionError: after T failed again: expected 'Filling has finished for this view, b…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  it("budget sentence, C1: today, and wrongly, after a cut area fails again the line says the render budget is full, and the next move does not ask for it", async () => {
+    const { rig, scene } = await failedThenOverAandT();
+    expect(rig.words(), "the budget line while T streams").toMatch(BUDGET_NO_ENDING);
+    rig.fail(rig.handleFor(T)!);
+    await settle();
+    expect(rig.words(), "after T failed again").toMatch(OVER_BUDGET_SETTLED);
+    expect(rig.queries(T), "three asks for T").toBe(3);
+    await rig.showExactly(shrunk(scene.sAT, 0.999));
+    expect(rig.queries(T), "one more move does not ask for T").toBe(3);
+    expect(rig.words(), "the line after the move").toMatch(OVER_BUDGET_SETTLED);
+  });
+
+  // Holds today's behaviour, which is wrong: form THE-BUDGET-SENTENCE-WHERE-NO-AREA-WAITS-TWO-PAGE-TESTS-PREREGISTRATION.md, node the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move.
+  // RECORDED MUTATION (BS3, that form): in the `onTerminal` the session gives the manager, the clean untrimmed end also runs `manager.setOverBudget(false)` after `markTileComplete`.
+  // OBSERVED AT 53ca5f6fc63a0bbd9a2af8abccf09960a8103e1c (mutation BS3): AssertionError: the line at rest over areas that are all loaded: expected 'Showing all features in view. 10 feat…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  it("budget sentence, C2: today, and wrongly, after a failure a cut area that then ends clean leaves the render budget full at rest", async () => {
+    const { rig, scene } = await failedThenOverAandT();
+    await answer(rig, T, scene.t);
+    expect([rig.isCut(T), rig.isCut(A), rig.held(), rig.ids()], "setup: A and T are whole").toEqual([false, false, 40, [1, 11, 12, 13, 14, 31, 32, 33, 34, 35]]);
+    expect(rig.words(), "the line at rest over areas that are all loaded").toMatch(OVER_BUDGET_SETTLED);
+    await rig.showExactly(shrunk(scene.sAT, 0.999));
+    expect([rig.queries(T), rig.session.manager.overBudget], "one move: nothing asked, the flag down").toEqual([3, false]);
+    expect(rig.words(), "after one move").toMatch(COMPLETE);
+  });
+
+  // Holds today's behaviour, which is wrong: form THE-BUDGET-SENTENCE-WHERE-NO-AREA-WAITS-TWO-PAGE-TESTS-PREREGISTRATION.md, node the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move.
+  // RECORDED MUTATION (BS3, that form), as beside C2.
+  // OBSERVED AT 53ca5f6fc63a0bbd9a2af8abccf09960a8103e1c (mutation BS3): AssertionError: the line at rest over areas that are all loaded: expected 'Showing all features in view. 10 feat…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  it("budget sentence, C3: today, and wrongly, with no failure a return to a cut area leaves the render budget full over areas all loaded", async () => {
+    const { rig, scene } = await cutTBesideAandV();
+    await rig.showExactly(scene.sV);
+    expect([rig.queries(T), rig.session.manager.overBudget], "setup: the view inside V is within the budget").toEqual([1, false]);
+    expect(rig.words(), "setup: it reads complete").toMatch(COMPLETE);
+    expect([rig.isCut(T), rig.ids()], "setup: T is cut; the look's row, A's 4 and T's 4 are 36 vertices").toEqual([true, [1, 11, 12, 13, 14, 31, 32, 33, 34, 51]]);
+    await rig.showExactly(scene.sAT);
+    expect([rig.queries(T), rig.session.manager.overBudget], "setup: back over A and T, T is asked for and the flag goes up").toEqual([2, true]);
+    await answer(rig, T, scene.t);
+    expect([rig.isCut(T), rig.isCut(A), rig.held(), rig.ids()], "setup: A and T are whole").toEqual([false, false, 40, [1, 11, 12, 13, 14, 31, 32, 33, 34, 35]]);
+    expect(rig.words(), "the line at rest over areas that are all loaded").toMatch(OVER_BUDGET_SETTLED);
+    await rig.showExactly(shrunk(scene.sAT, 0.999));
+    expect([rig.queries(T), rig.session.manager.overBudget], "one more move: nothing asked, the flag down").toEqual([2, false]);
+    expect(rig.words(), "after one more move").toMatch(COMPLETE);
   });
 });
