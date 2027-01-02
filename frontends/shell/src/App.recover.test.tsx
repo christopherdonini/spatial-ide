@@ -918,4 +918,69 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     await click(".admission-open-project");
     expect(q(".open-over-changes-ask")).not.toBeNull();
   });
+
+  // RECORDED MUTATION for "T-5": in PanelQuestion.tsx's `onPointerDown` the stored box reads the button as it is at each reading (change L, PanelQuestion.test.tsx). Expected failure: the other button lies under the pointer.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "Keep still lies under the pointer: expected 'discard-ask-go' to be 'discard-ask-keep'". Reverted.
+  // RECORDED MUTATION for "T-5, L2": the stored box gives the box of the press while the pointer lies inside it, and the button's box now otherwise. Expected failure: the same.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "Keep still lies under the pointer: expected 'discard-ask-go' to be 'discard-ask-keep'". Reverted.
+  it("press place: the pointer rests on the Discard question's Keep, the list moves up, and the click still answers Keep", async () => {
+    let entry: [number, number] = [200, 221];
+    const observed: [Element, () => void][] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      report: () => void;
+      constructor(report: () => void) {
+        this.report = report;
+      }
+      observe(target: Element) {
+        observed.push([target, this.report]);
+      }
+      unobserve() {}
+      disconnect() {}
+    });
+    // Given boxes: the panel from 40 to 300, the entry's Discard, and the question's buttons above the block's foot, wherever the block's end and height put it.
+    const boxes = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const block = this.closest<HTMLElement>(".panel-question");
+      const foot = block?.dataset.side === "top" ? 40 + parseFloat(block.style.maxHeight) : 300;
+      const [top, bottom] = this.classList.contains("region-layers") ? [40, 300] : this.classList.contains("recovery-discard") ? entry : this.classList.contains("discard-ask-keep") ? [foot - 58, foot - 37] : this.classList.contains("discard-ask-go") ? [foot - 29, foot - 8] : [0, 0];
+      return { top, bottom, left: 0, right: 200, width: 200, height: bottom - top, x: 0, y: top } as DOMRect;
+    });
+    try {
+      const pointer = (type: string, selector: string, y: number) => act(async () => void q(selector)!.dispatchEvent(new MouseEvent(type, { bubbles: true, detail: 1, clientX: 100, clientY: y })));
+      const under = () => [...container.querySelectorAll<HTMLElement>(".discard-ask button")].find((button) => button.getBoundingClientRect().top <= 144 && 144 < button.getBoundingClientRect().bottom)?.className;
+      startList(recordOf(UNSAVED));
+      await mount();
+      await pointer("pointermove", ".recovery-discard", 210);
+      await pointer("pointerdown", ".recovery-discard", 210);
+      await pressDiscard();
+      await pointer("pointermove", ".discard-ask-keep", 144);
+      expect(under(), "the pointer rests on Keep").toBe("discard-ask-keep");
+      entry = [171, 192];
+      await act(async () => observed.filter(([target]) => target.classList.contains("region-layers")).forEach(([, report]) => report()));
+      expect(under(), "Keep still lies under the pointer").toBe("discard-ask-keep");
+      await pointer("click", ".discard-ask-keep", 144);
+      await settle();
+      expect([mocks.discards, q(".discard-ask")], "no record is removed, and the question is gone").toEqual([[], null]);
+    } finally {
+      boxes.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // RECORDED MUTATION for "T-10": in App.tsx's `drop`, do not compare the list. Expected failure: the question is gone.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "the question stands: expected null not to be null". Reverted.
+  it("press place: a project's Recover leaves the Discard question of the start's list standing", async () => {
+    startList(recordOf(UNSAVED));
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    mocks.recoverReply = projectRecordWith(filterOf("zone = 'a'"));
+    await pressDiscard();
+    await act(async () => container.querySelectorAll<HTMLButtonElement>(".recovery-recover")[1]!.click());
+    await settle();
+    expect(mocks.recovers, "the project's Recover ran").toEqual([{ record: PROJECT_RECORD, dataset: "ds_00000000000000000000000000000002" }]);
+    expect(q(".discard-ask"), "the question stands").not.toBeNull();
+    await click(".discard-ask-go");
+    expect(mocks.discards, "it removes the start's record").toEqual([UNSAVED]);
+  });
 });

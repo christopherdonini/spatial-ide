@@ -1509,7 +1509,7 @@ export default function App() {
 
   /**
    * A Discard's question, which a recovery list asks (`RecoveryOffer`). `ask` answers any standing question no and puts this one there, in the same click; `drop` answers a Discard's question of that list no. A question replaced or dropped writes no row. Another client of the kernel is not asked.
-   * Not covered, AUTONOMY section 31: the new question's buttons are live at once, so a later press aimed from memory at a button of the question it replaced, or a mouse click where the pointer rested while a key pressed the Discard, can answer Discard. Nor is a change of the window's or the panel's inner size, or Layers closed and opened again, while it stands: the block is then placed anew, clear of a Discard pressed by pointer as it is then and not of the point of the press, so if the list has moved too, a button can come under a resting pointer, in a window of any size.
+   * Not covered, AUTONOMY section 31: the new question's buttons are live at once, so a later press aimed from memory at a button of the question it replaced, or a mouse click where the pointer rested while a key pressed the Discard, can answer Discard. Nor is a window so low that the question's two buttons have no room beside the place of the press: they can then lie over it. Nor is a change of the window's size or of the width of Layers: the buttons can then move, and another one can come under a pointer that rests on the block. When the list moves, the block keeps clear of the place of the press and can lie over the Discard that was pressed; the question names its entry.
    */
   const [discardQuestion] = useState<DiscardQuestion>(() => ({
     ask: (list, words) => {
