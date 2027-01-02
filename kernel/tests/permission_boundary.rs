@@ -1601,6 +1601,7 @@ fn a_folder_replaced_by_a_link_while_the_approval_waits_is_refused_and_leaves_no
     assert_eq!(how(&record), "refused DestinationMoved");
     assert_eq!(both(&folder, &other), "|");
     assert!(!message.contains(r"\\?\"), "{message}");
+    assert!(message.contains("folder was moved"), "{message}");
 }
 
 /// A work folder that is gone from its path gets no bundle, and the person is told.
