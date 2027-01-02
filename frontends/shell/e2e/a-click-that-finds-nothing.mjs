@@ -1,19 +1,16 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
-// E2E (governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md section 6): what a click that finds nothing says and does;
-// real WebView2, run from frontends/shell as
-//   node e2e/a-click-that-finds-nothing.mjs --at base|head --parcels <100k-happy-path.parquet> --no-box <12000.parquet> --line <line-l1.parquet> --point <point-p1.parquet> --out <folder>
+// E2E (governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md section 6): what a click that finds nothing says and does, in real
+// WebView2. From frontends/shell: node e2e/a-click-that-finds-nothing.mjs --at base|head --parcels <100k-happy-path.parquet> --no-box <12000.parquet> --line <line-l1.parquet> --point <point-p1.parquet> --out <folder>
 // `--no-box`: make-fixture --features 12000 --no-covering. The files are never written. `--out` takes the app's store, the audit log (when the environment sets none) and one
-// picture, of R2. Each step prints one line. R1, R2b: base and head give the old line and clear. R2, R3a, R3b: the base clears, the head keeps the feature under the new
-// line. R3a counts a try only if the click finds nothing and a tile's batch comes after the line changed; R3b only if filling stopped and the hover finds no parcel within
-// a parcel's width; five tries, else NOT SHOWN. R4 prints, for a line and a point, how far on four sides a click still finds the feature, and at the head fails where
-// that feature lies outside the clicked pixel widened by the reach. R2 runs last: a later open would ask about its filter. A step without its feature or empty pixel is
-// VOID. Exit 0 no FAIL and no VOID, 1 a FAIL, 2 VOID, 3 the app did not come up. Page members: `__SPATIAL_E2E__.openPath`, `residencyInFlightStreamCount`,
-// `residencyQueuedTileCount`, `e2eReadWorkspace`. It proves no docs/08 figure and nothing on macOS or Linux. This file is ASCII.
+// picture, of R2. R1, R2b: base and head give the old line and clear. R2, R3a, R3b: the base clears, the head keeps the feature under the new line. R3a counts a try only if
+// the click finds nothing and a tile's batch comes after the line changed; R3b only if filling stopped and the hover finds no parcel within a parcel's width; five tries, else
+// NOT SHOWN. R4 prints, for a line and a point, how far on four sides a click still finds the feature, and at the head fails where that feature lies outside the clicked pixel
+// widened by the reach. R2 runs last: a later open would ask about its filter. A step without its feature or empty pixel is VOID. Exit 0 no FAIL and no VOID, 1 a FAIL, 2
+// VOID, 3 the app did not come up. Page members: `__SPATIAL_E2E__.openPath`, `residencyInFlightStreamCount`, `residencyQueuedTileCount`, `e2eReadWorkspace`. No docs/08 figure.
 import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-
 const argv = process.argv.slice(2);
 const argOf = (name) => (argv.indexOf(name) !== -1 ? argv[argv.indexOf(name) + 1] : undefined);
 const [AT, OUT_ARG] = [argOf("--at"), argOf("--out")];
@@ -171,7 +168,6 @@ const r3stopped = (page, consoleHandle) => tries("R3b", async (n) => {
 /** Whether the segment from `a` to `b` (a point when they are equal) touches the box, by 10,001 points of it. */
 const touches = (a, b, [x0, y0, x1, y1]) =>
   Array.from({ length: 10_001 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / 10_000, a[1] + ((b[1] - a[1]) * i) / 10_000]).some(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
-
 async function r4(page, consoleHandle, kind) {
   const id = `R4 ${kind}`;
   await open(page, consoleHandle, FILES[kind], id);
@@ -193,14 +189,13 @@ async function r4(page, consoleHandle, kind) {
       largest[side] = d;
       // The pixel the page itself read from the tap (`tapPixel`): the box is laid on it.
       const tap = await page.evaluate(() => window.__e2eTap);
-      const [ix, iy] = [Math.trunc(tap[0] - rect.left), Math.trunc(tap[1] - rect.top)];
+      const [ix, iy] = [Math.trunc(tap[0]) - rect.left, Math.trunc(tap[1]) - rect.top];
       if (!touches(a, b, [ix - REACH[kind], iy - REACH[kind], ix + 1 + REACH[kind], iy + 1 + REACH[kind]])) outside.push({ side, d, pixel: [ix, iy] });
     }
   }
   const verdict = Object.values(largest).includes(null) ? "VOID" : AT === "base" ? "RECORDED" : outside.length > 0 ? "FAIL" : "PASS";
   record(id, verdict, `largest distance that finds it, CSS px ${JSON.stringify(largest)}; found with the feature outside the box of section 3: ${JSON.stringify(outside)}; pixel ratio ${await page.evaluate(() => window.devicePixelRatio)}; zoom ${zoom}`);
 }
-
 async function run(page, consoleHandle) {
   for (let i = 0; i < 300 && !(await page.evaluate(() => typeof window.__SPATIAL_E2E__?.openPath === "function").catch(() => false)); i += 1) await sleep(300);
   // Each change of the last-click line goes into the console beside the app's own trace lines, and each pointer release leaves its point.
@@ -244,7 +239,6 @@ async function run(page, consoleHandle) {
     await inspectThenEmpty(page, await zoomUntilNamed(page, consoleHandle, [0.5, 0.5], "R2b"), "R2b", "old");
   });
 }
-
 async function main() {
   const session = await attachOrLaunch().catch((e) => {
     console.error(`a-click-that-finds-nothing: the app did not come up: ${e.message}`);
