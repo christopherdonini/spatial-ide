@@ -19,3 +19,12 @@ Out-of-scope: the limit of any other file or of the runner; whether other files 
 ## Amendments
 
 Empty when committed. Append-only.
+
+### Amendment 1, 2027-01-02 (post-result): what the change to 5 showed
+
+*Class 1. It opens no gate route.* At 7cecaffdd, the custodian's own runs, this file alone.
+
+1. With 20000 all eight tests of the file pass.
+2. With 5 in place of it, the file run whole: eight failed, two of them by the limit. The other six failed on a missing element of the page, which a test that was cut off before them had left behind. So that run alone does not show that the setting reaches each test.
+3. With 5, each of the eight run alone by its name: each failed, and each with the runner's own line, `Test timed out in 5ms.` The change was put back; the tree was clean.
+4. The fourth line above speaks of each test ending by the limit. That holds for item 3 and not for item 2.
