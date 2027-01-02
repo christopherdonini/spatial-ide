@@ -1106,3 +1106,7 @@ E3 (four connections that are never answered, by the open and three Applies, the
 ## Complete sentence on a move spec (a-complete-sentence-does-not-outlive-a-camera-change)
 
 `node e2e/complete-sentence-on-a-move.mjs --at base|head --file <100k-happy-path.parquet> --out <folder>` records the order of the status line's changes, the view-state lines and the tile requests over five steps (a drag onto new ground, a wheel turn in, a drag back, ten wheel turns out, a double click and an arrow key), judges that order alone and takes one picture for the human that is not judged; its header says what each step reads and when it is VOID. It is operator-run, makes no claim about time, and is not in CI or in `npm run verify`.
+
+## Click that finds nothing spec (a-click-that-finds-nothing-while-the-view-is-still-filling)
+
+`node e2e/a-click-that-finds-nothing.mjs --at base|head --parcels <100k-happy-path.parquet> --no-box <12000.parquet> --line <line-l1.parquet> --point <point-p1.parquet> --out <folder>` reads what a click that finds nothing says and does on whole ground, on a file with no box column, under a filter, while the view fills, after Cancel and around a line and a point; its header says what each step reads and when it is VOID or not shown. The file with no box column is made by `cargo run -p spatial-engine --features fixture --example make-fixture -- --out <path> --features 12000 --no-covering`, the other three are walkthrough fixtures. It is operator-run, makes no claim about time, and is not in CI or in `npm run verify`.
