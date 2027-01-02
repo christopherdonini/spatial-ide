@@ -188,6 +188,7 @@ describe("the question in the Layers panel", () => {
 
   // RECORDED MUTATION for "P8": in StudioLayout.tsx give PanelQuestion `hidden={false}`. Expected failure: the block shows while Layers is closed.
   // Second: L (above "placed from the box of the press"). Expected failure: top, 568 px.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0 (the second): FAILED -- "the button has moved while Layers was closed: expected [ 'top', '568px' ] to deeply equal [ 'top', '528px' ]". Reverted.
   it("P8: Layers closed under a question: the block is hidden and nothing is answered; opened again, the same block at the same place", () => {
     press(".low");
     ask(1);
@@ -208,6 +209,7 @@ describe("the question in the Layers panel", () => {
 
   // RECORDED MUTATION for "P9": in PanelQuestion.tsx keep the standing question's end at a change of size (the two listeners, of `resize` and of the panel's observer, call a function that works out the height for the end it has).
   // Expected failure: the old end. Second: L. Expected failure: top, 348 px.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "the window is lower: expected [ 'bottom', '66px' ] to deeply equal [ 'top', '285px' ]" under the first and "the button has moved and the panel's observer reports: nothing changes: expected [ 'top', '348px' ] to deeply equal [ 'bottom', '354px' ]" under L. Reverted.
   it("P9: end and height are worked out again when the window or the panel changes size", () => {
     const boxes = { ...SPANS };
     const observed = new Map<Element, () => void>(); // a stand-in that reports only for an element handed to `observe`
@@ -243,6 +245,7 @@ describe("the question in the Layers panel", () => {
 
   // RECORDED MUTATION for "Q14": in PanelQuestion.tsx give a following question its buttons at once (mark no button off, and stop no click on the spot). Expected failure: they are not off.
   // RECORDED MUTATION for "Q14" (Amendment 4, item 3): L (above "placed from the box of the press"). Expected failure: the other end, bottom.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0 (under L): FAILED -- "the same end: expected 'bottom' to be 'top'". Reverted.
   it("Q14: a question that follows an answered one takes its end and height, and its buttons are off until the pointer has left the pressed spot or a key is pressed", () => {
     const added = { "panel-question": [500, 712], "open-during-export-keep": [640, 660] } as const;
     for (const [name, span] of Object.entries(added)) SPANS[name] = [...span];
@@ -286,6 +289,7 @@ describe("the question in the Layers panel", () => {
   });
 
   // RECORDED MUTATION for "Q14, second case": in PanelQuestion.tsx `(placedRef.current?.press ?? null)` becomes `lastPressRef.current`. Expected failure: bottom, 597 px.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "placed from the button pressed before the answered question: expected [ 'bottom', '597px' ] to deeply equal [ 'top', '528px' ]" (T-9 and both Q24 also failed). Reverted.
   it("Q14, second case: a following question stands where the answered one stood, whatever was pressed since", () => {
     press(".low");
     ask(1);
@@ -350,6 +354,7 @@ describe("the question in the Layers panel", () => {
   });
 
   // RECORDED MUTATION for "Q23": L (above "placed from the box of the press"). Expected failure: bottom, 672 px.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "the button is gone: expected [ 'bottom', '672px' ] to deeply equal [ 'top', '528px' ]". Reverted.
   it("Q23: the pressed button is gone: the question, and the one that follows it, stand by where it stood under the panel's top", () => {
     laidOut({}, () => {
       press(".low");
@@ -456,6 +461,7 @@ describe("placed from the box of the press", () => {
   };
 
   // RECORDED MUTATION for "T-1": L. Expected failure: block 40 to 213.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "205 uncovered: block 40 to 213: expected true to be false". Reverted.
   it("press place: small panel: a button that moved before the block was placed leaves the place of the press uncovered", () => {
     laidOut({ "region-layers": [40, 300], low: [200, 221] }, () => {
       pressAt(".low", 205);
@@ -467,6 +473,7 @@ describe("placed from the box of the press", () => {
   });
 
   // RECORDED MUTATION for "T-2": L. Expected failure: top, 325.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "the button has moved down: expected [ 'top', '325px' ] to deeply equal [ 'bottom', '339px' ]". Reverted.
   it("press place: ordinary panel: a button that moved down under a standing question changes neither its end nor its height", () => {
     laidOut({ low: [352, 373] }, () => {
       pressAt(".low", 362);
@@ -479,6 +486,7 @@ describe("placed from the box of the press", () => {
   });
 
   // RECORDED MUTATION for "T-3": L. Expected failure: block 113 to 720.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "588 uncovered: block 113 to 720: expected true to be false". Reverted.
   it("press place: a button that moved up under a standing question leaves the place of the press uncovered", () => {
     laidOut({}, () => {
       pressAt(".low", 588);
@@ -491,7 +499,9 @@ describe("placed from the box of the press", () => {
   });
 
   // RECORDED MUTATION for "T-4": L. Expected failure: top, 592.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "expected [ 'top', '592px' ] to deeply equal [ 'top', '528px' ]". Reverted.
   // RECORDED MUTATION for "T-4, L2": the stored box gives the box of the press while the pointer lies inside it, and the button's box now otherwise. Expected failure: top, 592.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "expected [ 'top', '592px' ] to deeply equal [ 'top', '528px' ]". Reverted.
   it("press place: the block does not jump at a report after the pointer has left and the list has moved", () => {
     laidOut({}, () => {
       pressAt(".low", 588);
@@ -504,6 +514,7 @@ describe("placed from the box of the press", () => {
   });
 
   // RECORDED MUTATION for "T-6": L. Expected failure: block 40 to 424.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "362 uncovered: block 40 to 424: expected true to be false". Reverted.
   it("press place: a question about changes, with the list moved before it came, is placed from the press", () => {
     laidOut({ low: [352, 373] }, () => {
       pressAt(".low", 362);
@@ -515,6 +526,7 @@ describe("placed from the box of the press", () => {
   });
 
   // RECORDED MUTATION for "T-7": in `pressedSpan`, `const shift = 0`. Expected failure: top, 468 px.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "expected [ 'top', '468px' ] to deeply equal [ 'top', '528px' ]". Reverted.
   it("press place: the block goes with the panel's own top when the window moves it", () => {
     laidOut({}, () => {
       pressAt(".low", 588);
@@ -527,6 +539,7 @@ describe("placed from the box of the press", () => {
   });
 
   // RECORDED MUTATION for "T-8": in PanelQuestion.tsx add no listener for `keydown` to the one that forgets the press. Expected failure: top, 528 px.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "expected [ 'top', '528px' ] to deeply equal [ 'bottom', '672px' ]" (P6 also failed). Reverted.
   it("press place: a press by key still puts the question at the bottom, through a report", () => {
     laidOut({}, () => {
       pressAt(".low", 588);
@@ -540,6 +553,7 @@ describe("placed from the box of the press", () => {
   });
 
   // RECORDED MUTATION for "T-9": in PanelQuestion.tsx place a following question from `lastPressRef.current`. Expected failure: bottom, 597 px.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "expected [ 'bottom', '597px' ] to deeply equal [ 'top', '528px' ]" (Q14's second case and both Q24 also failed). Reverted.
   it("press place: a question that follows an answered one stays put when the list then moves", () => {
     laidOut({}, () => {
       pressAt(".low", 588);
@@ -556,6 +570,7 @@ describe("placed from the box of the press", () => {
 
   // RECORDED MUTATION for "T-11": in PanelQuestion.tsx do not observe the panel. Expected failure: top, 528 px.
   // It is also P9's second recorded change.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "expected [ 'top', '528px' ] to deeply equal [ 'top', '452px' ]". Reverted.
   it("press place: a lower panel reported by its observer alone gives the block a new height", () => {
     laidOut({}, () => {
       pressAt(".low", 588);

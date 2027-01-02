@@ -920,7 +920,9 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
   });
 
   // RECORDED MUTATION for "T-5": in PanelQuestion.tsx's `onPointerDown` the stored box reads the button as it is at each reading (change L, PanelQuestion.test.tsx). Expected failure: the other button lies under the pointer.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "Keep still lies under the pointer: expected 'discard-ask-go' to be 'discard-ask-keep'". Reverted.
   // RECORDED MUTATION for "T-5, L2": the stored box gives the box of the press while the pointer lies inside it, and the button's box now otherwise. Expected failure: the same.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "Keep still lies under the pointer: expected 'discard-ask-go' to be 'discard-ask-keep'". Reverted.
   it("press place: the pointer rests on the Discard question's Keep, the list moves up, and the click still answers Keep", async () => {
     let entry: [number, number] = [200, 221];
     const observed: [Element, () => void][] = [];
@@ -965,6 +967,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
   });
 
   // RECORDED MUTATION for "T-10": in App.tsx's `drop`, do not compare the list. Expected failure: the question is gone.
+  // OBSERVED AT 11da4e75b67521edf3ee15994d363e6321452ec0: FAILED -- "the question stands: expected null not to be null". Reverted.
   it("press place: a project's Recover leaves the Discard question of the start's list standing", async () => {
     startList(recordOf(UNSAVED));
     mocks.reopenReply = reopenedWith(null);
