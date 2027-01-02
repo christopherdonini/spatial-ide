@@ -28,3 +28,16 @@ Empty when committed. Append-only.
 2. With 5 in place of it, the file run whole: eight failed, two of them by the limit. The other six failed on a missing element of the page, which a test that was cut off before them had left behind. So that run alone does not show that the setting reaches each test.
 3. With 5, each of the eight run alone by its name: each failed, and each with the runner's own line, `Test timed out in 5ms.` The change was put back; the tree was clean.
 4. The fourth line above speaks of each test ending by the limit. That holds for item 3 and not for item 2.
+
+### Amendment 2, 2027-01-02 (post-result, closing)
+
+*Class 1. It opens no gate route.* No sentence above is edited.
+
+1. **The one gate,** the reviewer's, at c58d69d03: PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-02-the-test-of-the-not-applied-line-a-longer-limit-build-gate-reviewer.md`). No gate without a pass.
+2. **The runs beside a compile:** three under full load and not the five that the fourth line above asks for. The fourth and the fifth run fell after the compile had ended or nearly so. The third did not finish: the script of the gate's order ended it at its own limit of five minutes, because loading alone had taken most of that time. Six of its eight tests had ended by then; the last two were not seen under that run's load. No test of any run was cut off by the limit of twenty seconds. In each of the three loaded runs at least one test went past the old limit of five seconds. ADV-2027-01-02-18 item 1 takes the three as enough for the merge (`state/directives/2027-01-02-advisor-ruling-adv-2027-01-02-18-two-reads-that-passed-pull-requests-574-and-567.md`).
+3. **When twenty seconds would be too short,** by the reviewer: with a heavier load than that of the third run, such as two compiles at once, or memory and disk also short; or if the tests grow by more rounds.
+4. **The reviewer's pair** for the comment goes in as given, by item 4 of that ruling, in one commit of words, 8ffe670d83e7efc3cf159ccda28db3a6eb0d4ef5, with no second read: one of these tests was cut off, in three runs of five, and not all of them. The form's own lines say it so already.
+5. **Scope** holds against main: one file, four lines added and none removed, of a budget of eight.
+6. `verify-cites`, `verify-quotes` and `verify-test-claims` ended 0 at that head, the first two over this form. CI at that head, the head read from each job: ten rows, all passed: every commit is signed off 164855117012, no profile path in the range 164855117100, ported-notices 164855116846 and 164855103945, cfg boundary 164855117291, the plan's checks 164855117627, the shell's checks 164855117174 and 164855104783, the build of the installer 164855117485 and 164855104987.
+7. **The node** closes with the merge. A test of this file that is cut off at twenty seconds opens it again and is not answered by a second run.
+8. No hold of the machine was taken for this piece: the gate's runs stood beside the compile of another piece of this project.
