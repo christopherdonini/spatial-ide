@@ -197,6 +197,12 @@ describe("the question in the Layers panel", () => {
     act(() => toggle.click());
     expect(q(".panel-question"), "the same block").toBe(block);
     expect([block.hidden, ...placed()], "at the same place").toEqual([false, "top", "528px"]);
+    laidOut({}, () => {
+      act(() => toggle.click());
+      SPANS.low = [616, 641];
+      act(() => toggle.click());
+      expect(placed(), "the button has moved while Layers was closed").toEqual(["top", "528px"]);
+    });
   });
 
   // RECORDED MUTATION for "P9": in PanelQuestion.tsx keep the standing question's end at a change of size (the two listeners, of `resize` and of the panel's observer, call a function that works out the height for the end it has);
@@ -227,7 +233,7 @@ describe("the question in the Layers panel", () => {
       expect(placed(), "the window is high again").toEqual(["bottom", "354px"]);
       SPANS.low = [396, 421]; // as in a narrower Layers
       act(() => observed.get(q("aside.region-layers"))?.());
-      expect(placed(), "reported by the panel's observer alone").toEqual(["top", "348px"]);
+      expect(placed(), "the button has moved and the panel's observer reports: nothing changes").toEqual(["bottom", "354px"]);
     } finally {
       Object.assign(SPANS, boxes);
       vi.unstubAllGlobals();
@@ -410,5 +416,152 @@ describe("the question in the Layers panel", () => {
     send(document.body, new MouseEvent("pointermove", { bubbles: true }));
     ask(2);
     expect(placed(), "placed from the button of the panel").toEqual(["top", "528px"]);
+  });
+});
+
+// Change L, for the tests that name it: in PanelQuestion.tsx's `onPointerDown` the stored box reads the button as it is at each reading,
+// `box: { get top() { return control.getBoundingClientRect().top; }, get bottom() { return control.getBoundingClientRect().bottom; } }`.
+describe("placed from the box of the press", () => {
+  /** A stand-in for the panel's `ResizeObserver` that reports only for an element handed to `observe`. */
+  const observed = new Map<Element, () => void>();
+  beforeEach(() => {
+    observed.clear();
+    vi.stubGlobal("ResizeObserver", class {
+      report: () => void;
+      constructor(report: () => void) {
+        this.report = report;
+      }
+      observe(target: Element) {
+        observed.set(target, this.report);
+      }
+      disconnect() {}
+    });
+  });
+  afterEach(() => void vi.unstubAllGlobals());
+  /** The panel's observer reports, and nothing else happens. */
+  const report = () => act(() => observed.get(q("aside.region-layers"))?.());
+  /** A press by pointer at `y`: the pointer comes there and goes down, and the button takes the focus. */
+  const pressAt = (selector: string, y: number) => {
+    pointerAt("pointermove", selector, y);
+    pointerAt("pointerdown", selector, y);
+    act(() => q<HTMLElement>(selector).focus());
+  };
+  /** The block, by its end and its greatest height in the panel as it now is, leaves `y` free. */
+  const uncovered = (y: number) => {
+    const [top, bottom] = SPANS["region-layers"]!;
+    const [side, most] = placed();
+    const [from, to] = side === "top" ? [top, top + parseFloat(most!)] : [bottom - parseFloat(most!), bottom];
+    expect(y >= from && y <= to, `${y} uncovered: block ${from} to ${to}`).toBe(false);
+  };
+
+  // RECORDED MUTATION for "T-1": L. Expected failure: block 40 to 213.
+  it("press place: small panel: a button that moved before the block was placed leaves the place of the press uncovered", () => {
+    laidOut({ "region-layers": [40, 300], low: [200, 221] }, () => {
+      pressAt(".low", 205);
+      SPANS.low = [221, 242];
+      ask(1);
+      uncovered(205);
+      expect(placed()).toEqual(["top", "152px"]);
+    });
+  });
+
+  // RECORDED MUTATION for "T-2": L. Expected failure: top, 325.
+  it("press place: ordinary panel: a button that moved down under a standing question changes neither its end nor its height", () => {
+    laidOut({ low: [352, 373] }, () => {
+      pressAt(".low", 362);
+      ask(1);
+      expect(placed()).toEqual(["bottom", "339px"]);
+      SPANS.low = [373, 394];
+      report();
+      expect(placed(), "the button has moved down").toEqual(["bottom", "339px"]);
+    });
+  });
+
+  // RECORDED MUTATION for "T-3": L. Expected failure: block 113 to 720.
+  it("press place: a button that moved up under a standing question leaves the place of the press uncovered", () => {
+    laidOut({}, () => {
+      pressAt(".low", 588);
+      ask(1);
+      SPANS.low = [80, 105];
+      report();
+      uncovered(588);
+      expect(placed()).toEqual(["top", "528px"]);
+    });
+  });
+
+  // RECORDED MUTATION for "T-4": L. Expected failure: top, 592.
+  // RECORDED MUTATION for "T-4, L2": the stored box gives the box of the press while the pointer lies inside it, and the button's box now otherwise. Expected failure: top, 592.
+  it("press place: the block does not jump at a report after the pointer has left and the list has moved", () => {
+    laidOut({}, () => {
+      pressAt(".low", 588);
+      ask(1);
+      pointerAt("pointermove", ".panel-question", 300);
+      SPANS.low = [640, 665];
+      report();
+      expect(placed()).toEqual(["top", "528px"]);
+    });
+  });
+
+  // RECORDED MUTATION for "T-6": L. Expected failure: block 40 to 424.
+  it("press place: a question about changes, with the list moved before it came, is placed from the press", () => {
+    laidOut({ low: [352, 373] }, () => {
+      pressAt(".low", 362);
+      SPANS.low = [432, 453];
+      ask(1, "changes");
+      uncovered(362);
+      expect(placed()).toEqual(["bottom", "339px"]);
+    });
+  });
+
+  // RECORDED MUTATION for "T-7": in `pressedSpan`, `const shift = 0`. Expected failure: top, 468 px.
+  it("press place: the block goes with the panel's own top when the window moves it", () => {
+    laidOut({}, () => {
+      pressAt(".low", 588);
+      ask(1);
+      SPANS["region-layers"] = [100, 720];
+      SPANS.low = [636, 661];
+      windowResized();
+      expect(placed()).toEqual(["top", "528px"]);
+    });
+  });
+
+  // RECORDED MUTATION for "T-8": in PanelQuestion.tsx add no listener for `keydown` to the one that forgets the press. Expected failure: top, 528 px.
+  it("press place: a press by key still puts the question at the bottom, through a report", () => {
+    laidOut({}, () => {
+      pressAt(".low", 588);
+      key(q(".low"), "Enter");
+      ask(1);
+      expect(placed()).toEqual(["bottom", "672px"]);
+      SPANS.low = [80, 105];
+      report();
+      expect(placed(), "after the report").toEqual(["bottom", "672px"]);
+    });
+  });
+
+  // RECORDED MUTATION for "T-9": in PanelQuestion.tsx place a following question from `lastPressRef.current`. Expected failure: bottom, 597 px.
+  it("press place: a question that follows an answered one stays put when the list then moves", () => {
+    laidOut({}, () => {
+      pressAt(".low", 588);
+      ask(1);
+      pressAt(".high", 100);
+      pointerAt("click", ".open-during-export-keep", 650);
+      ask(2);
+      expect(placed()).toEqual(["top", "528px"]);
+      SPANS.low = [80, 105];
+      report();
+      expect(placed(), "after the report").toEqual(["top", "528px"]);
+    });
+  });
+
+  // RECORDED MUTATION for "T-11": in PanelQuestion.tsx do not observe the panel. Expected failure: top, 528 px.
+  // It is also P9's second recorded change.
+  it("press place: a lower panel reported by its observer alone gives the block a new height", () => {
+    laidOut({}, () => {
+      pressAt(".low", 588);
+      ask(1);
+      SPANS["region-layers"] = [40, 500];
+      report();
+      expect(placed()).toEqual(["top", "452px"]);
+    });
   });
 });
