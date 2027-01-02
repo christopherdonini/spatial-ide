@@ -22,8 +22,10 @@ const mocks = vi.hoisted(() => ({
   events: [] as Event[],
   sinks: new Map<string, Sink>(),
   canvas: { props: null as import("./canvas/WorkingCanvas").WorkingCanvasProps | null, handle: null as import("./canvas/WorkingCanvas").WorkingCanvasHandle | null },
-  deck: { last: null as null | { props: Record<string, unknown> } },
+  deck: { last: null as null | { props: Record<string, unknown> }, pick: null as unknown },
 }));
+/** The first look's row limit: 2 here, raised by the tests that need a first look that ends with every row. */
+const lookLimit = vi.hoisted(() => ({ value: 2 }));
 
 vi.mock("@deck.gl/core", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@deck.gl/core")>();
@@ -34,7 +36,7 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
       mocks.deck.last = this;
     }
     setProps = (props: Record<string, unknown>): void => void Object.assign(this.props, props);
-    pickObject = (): unknown => null;
+    pickObject = (): unknown => mocks.deck.pick;
     finalize = (): void => {};
   }
   return { ...actual, Deck: FakeDeck };
@@ -111,16 +113,20 @@ vi.mock("./canvas/WorkingCanvas", async (importOriginal) => {
   return { ...actual, default: Wrapper };
 });
 
-// The first look's row limit, lowered for this file.
-vi.mock("./canvas/tileGridConstants", async (importOriginal) => ({ ...(await importOriginal<typeof import("./canvas/tileGridConstants")>()), UNTILED_FIRST_LOOK_ROW_LIMIT: 2 }));
+// The first look's row limit, lowered for this file (a getter, since a mock holds for the whole file).
+vi.mock("./canvas/tileGridConstants", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./canvas/tileGridConstants")>();
+  return { ...actual, get UNTILED_FIRST_LOOK_ROW_LIMIT(): number { return lookLimit.value; } };
+});
 
 import App from "./App";
 import { ENCODING_POLYGON, EXPECTED_FRAME } from "./canvas/decodeBatch";
 import { deriveTileGridFrame, tilesCoveringBbox } from "./canvas/tileGrid";
 import { UNTILED_FIRST_LOOK_ROW_LIMIT } from "./canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "./canvas/viewportBbox";
+import { consoleRecorder, isGuiActionEntry } from "./console/recorder";
 import { __resetResidencyArmForTests, setResidencyArm } from "./residency/residencyArm";
-import { encodeDecU64 } from "./skp/codec";
+import { decodeHexF64, encodeDecU64 } from "./skp/codec";
 import { attributeBatchIpc } from "./testUtils/attributeBatchIpc";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -140,11 +146,11 @@ const LOOK_EXTENT: AuthoritativeBbox = { xmin: 0, ymin: 0, xmax: 11, ymax: 1 };
 
 const fsl = new FixedSizeList(2, new Field("xy", new Float64(), false));
 const polygonType = new List(new Field("rings", new List(new Field("vertices", fsl, false)), false));
-/** The engine's envelope shape with the open's projection (zone, name, area): rows 1 and 2, one ring of 4 vertices each. */
-function lookIpc(): Uint8Array {
+/** The engine's envelope shape with the open's projection (zone, name, area): two rows, by default 1 and 2, one ring of 4 vertices each. */
+function lookIpc(ids: bigint[] = [1n, 2n]): Uint8Array {
   const rings = [[0, 1], [10, 11]].map(([x0, x1]) => [[[x0, 0], [x1, 0], [x1, 1], [x0, 0]] as Array<[number, number]>]);
   const table = new Table({
-    id: vectorFromArray([1n, 2n], new Uint64()), geometry: vectorFromArray(rings, polygonType),
+    id: vectorFromArray(ids, new Uint64()), geometry: vectorFromArray(rings, polygonType),
     zone: vectorFromArray(["a", "b"], new Utf8()), name: vectorFromArray(["n-a", "n-b"], new Utf8()), area: vectorFromArray([1, 1], new Float64()),
   });
   table.schema.metadata.set("frame", EXPECTED_FRAME);
@@ -165,6 +171,8 @@ describe("App: the status line reads the view shown, through the real App, canva
     mocks.canvas.props = null;
     ended.clear();
     size = { w: 400, h: 300 };
+    lookLimit.value = 2;
+    mocks.deck.pick = null;
     Object.defineProperty(HTMLCanvasElement.prototype, "clientWidth", { configurable: true, get: () => size.w });
     Object.defineProperty(HTMLCanvasElement.prototype, "clientHeight", { configurable: true, get: () => size.h });
     expect(setResidencyArm("candidate")).toEqual({ ok: true });
@@ -367,4 +375,190 @@ describe("App: the status line reads the view shown, through the real App, canva
     expect(q(".residency-status-plain"), "and its plain look with it").toBeNull();
     expect(tileRequests(), "setup: the wait has not ended").toBe(asked);
   }, 120000);
+
+  // `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, section 4.
+  describe("a click that finds nothing", () => {
+    const OLD = "Last click: no feature there.";
+    const NEW = "Last click: no drawn feature was found there. The map may not have shown everything at that place.";
+    type Pixel = [number, number];
+    const CENTRE: Pixel = [200, 150];
+    const tap = ([x, y]: Pixel): void => act(() => (mocks.deck.last!.props.onClick as (i: unknown, e: unknown) => void)({}, { type: "click", srcEvent: { clientX: x, clientY: y } }));
+    const rows = (): number => consoleRecorder.entries().filter(isGuiActionEntry).filter((e) => e.action === "feature.inspect").length;
+    const inspected = (): string | null => q(".feature-id")?.textContent ?? null;
+    const frames = (): Promise<void> => act(async () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    const pickFirstDrawn = (): void => void (mocks.deck.pick = { index: 0, layer: { id: (mocks.deck.last!.props.layers as Array<{ id: string }>)[0].id } });
+    /** A tap on a drawn feature inspects it. */
+    function inspect(): void {
+      pickFirstDrawn();
+      tap(CENTRE);
+      expect(inspected(), "setup: a feature is inspected").not.toBeNull();
+      mocks.deck.pick = null;
+    }
+    /** A tap on nothing: what it must say, and what it must have done to the inspected feature and the rows. */
+    function emptyClick(at: Pixel, line: string, where: string): void {
+      const [held, before] = [inspected(), rows()];
+      tap(at);
+      expect.soft(q(".feature-last-click")?.textContent, `${where}: the line`).toBe(line);
+      expect.soft(inspected(), `${where}: the inspected feature`).toBe(line === OLD ? null : held);
+      expect.soft(rows() - before, `${where}: the rows recorded`).toBe(line === OLD && held !== null ? 1 : 0);
+    }
+    /** An open up to its first look's batch, which fits the map. */
+    async function lookRunning(): Promise<string> {
+      await open("C:/data/a.parquet");
+      const look = lookHandle();
+      deliverLook(look);
+      return look;
+    }
+    /** A drag to ground that no plan has asked for. */
+    const pan = (): void =>
+      act(() => (mocks.deck.last!.props.onViewStateChange as (p: unknown) => void)({ viewState: { target: [20, 0, 0], zoom: mocks.canvas.handle!.currentView!()!.zoom }, interactionState: { isDragging: true } }));
+    /** The stream of the tile query whose box holds the ground under the pixel: those asked before it are answered with no row until it is asked. */
+    async function tileAt([x, y]: Pixel): Promise<string> {
+      const view = shown();
+      const [px, py] = [view.xmin + ((x + 0.5) * (view.xmax - view.xmin)) / size.w, view.ymax - ((y + 0.5) * (view.ymax - view.ymin)) / size.h];
+      for (let round = 0; round < 300; round++) {
+        const open = mocks.events.filter(isTile).filter((e) => !ended.has(e.stream) && mocks.sinks.has(e.stream));
+        const found = open.find((e) => {
+          const b = e.bbox as Record<keyof AuthoritativeBbox, string>;
+          return decodeHexF64(b.xmin) <= px && px < decodeHexF64(b.xmax) && decodeHexF64(b.ymin) <= py && py < decodeHexF64(b.ymax);
+        });
+        if (found !== undefined) return found.stream;
+        if (open.length === 0) break;
+        endTile(open[0].stream);
+        await flush();
+      }
+      throw new Error("setup: no tile query for the ground under the pixel");
+    }
+    /** A settled open with a feature inspected, then a drag and its plan: the tiles of the new ground are open. */
+    async function pannedAfterSettle(): Promise<void> {
+      await settledOpen();
+      inspect();
+      pan();
+      await afterWait();
+      await flush();
+    }
+    const batchTo = (stream: string): void => act(() => mocks.sinks.get(stream)!.onBatch(lookIpc([3n, 4n]), true));
+    const endTile = (stream: string, terminal = COMPLETED): void => void (ended.add(stream), act(() => mocks.sinks.get(stream)!.onTerminal(terminal)));
+
+    it("empty click, whole ground: it says no feature there, clears the inspected feature and records a row", async () => {
+      await settledOpen();
+      inspect();
+      emptyClick(CENTRE, OLD, "whole ground");
+    }, 120000);
+
+    it("empty click, tile stream still open: the tile reads complete from its first batch and the place is still not whole", async () => {
+      await pannedAfterSettle();
+      batchTo(await tileAt(CENTRE));
+      await frames();
+      emptyClick(CENTRE, NEW, "its stream open");
+    }, 120000);
+
+    it("empty click, ground panned to and not asked for: the inspected feature stays and no row is recorded", async () => {
+      await settledOpen();
+      inspect();
+      const asked = tileRequests();
+      pan();
+      emptyClick(CENTRE, NEW, "ground not asked for");
+      expect(tileRequests(), "setup: the wait has not ended").toBe(asked);
+    }, 120000);
+
+    it("empty click, tile stream ended short after a batch: the place is not whole", async () => {
+      await pannedAfterSettle();
+      const tile = await tileAt(CENTRE);
+      batchTo(tile);
+      endTile(tile, { kind: "ProducerFailed", detail: "engine.wkb: a point cut short" });
+      await frames();
+      emptyClick(CENTRE, NEW, "ended short");
+    }, 120000);
+
+    it("empty click, one tile in and its neighbour open: only the tile that is in answers no feature there", async () => {
+      await pannedAfterSettle();
+      const beside: Pixel = [260, 150];
+      const tile = await tileAt(CENTRE);
+      batchTo(tile);
+      endTile(tile);
+      await flush();
+      expect(await tileAt(beside), "setup: the neighbour is another tile, still open").not.toBe(tile);
+      await frames();
+      emptyClick(CENTRE, OLD, "the tile that is in");
+      inspect();
+      emptyClick(beside, NEW, "its open neighbour");
+    }, 120000);
+
+    it("empty click, tile in before the rows no view can place were asked: the place is not whole", async () => {
+      endLook(await lookRunning());
+      inspect();
+      await flush();
+      const tile = await tileAt(CENTRE);
+      batchTo(tile);
+      endTile(tile);
+      await frames();
+      expect(mocks.events.filter(isTile).some((e) => !ended.has(e.stream)), "setup: other tiles are still open, so those rows are not asked for").toBe(true);
+      emptyClick(CENTRE, NEW, "those rows not asked yet");
+    }, 120000);
+
+    it("empty click, first look: not whole while it runs, whole once it has ended with every row", async () => {
+      lookLimit.value = 10;
+      const look = await lookRunning();
+      inspect();
+      emptyClick(CENTRE, NEW, "while the look runs");
+      endLook(look);
+      await flush();
+      expect(mocks.events.filter(isTile).length, "setup: tiles are asked and open").toBeGreaterThan(0);
+      emptyClick(CENTRE, OLD, "once it has ended");
+    }, 120000);
+
+    it("empty click, a filter's data being replaced: a first look that held every row no longer counts", async () => {
+      lookLimit.value = 10;
+      await settledOpen();
+      inspect();
+      await act(async () => void (await window.__SPATIAL_E2E__!.queryWithFilter!("zone = 'a'")));
+      await flush();
+      expect(mocks.events.filter(isLook).length, "setup: the filter's look is asked").toBe(2);
+      emptyClick(CENTRE, NEW, "the filter's data not in yet");
+    }, 120000);
+
+    it("click on a feature while the view is filling: it is inspected and the line names it", async () => {
+      endLook(await lookRunning());
+      await flush();
+      pickFirstDrawn();
+      const before = rows();
+      tap(CENTRE);
+      expect.soft(q(".feature-last-click")?.textContent, "the line names it").toBe("[P6 placeholder] Last click: id 1 @ (0.000, 0.000).");
+      expect.soft(inspected(), "it is inspected").toBe("id 1 @ (0.000, 0.000)");
+      expect.soft(rows() - before, "one row").toBe(1);
+    }, 120000);
+
+    it("empty click, a file with no rows and no camera: it says no feature there", async () => {
+      lookLimit.value = 10;
+      await open("C:/data/a.parquet");
+      endLook(lookHandle());
+      await flush();
+      expect(mocks.canvas.handle!.shownViewportBbox!(), "setup: no camera").toBeNull();
+      emptyClick(CENTRE, OLD, "no rows");
+    }, 120000);
+
+    it("empty click, a tile stopped by Cancel after a batch: the place is not whole", async () => {
+      await pannedAfterSettle();
+      batchTo(await tileAt(CENTRE));
+      click(q(".filter-cancel"));
+      await flush();
+      await frames();
+      expect(line(), "setup: the fill was stopped").toMatch(/^Filling stopped/);
+      emptyClick(CENTRE, NEW, "stopped by Cancel");
+    }, 120000);
+
+    it("a canvas of an earlier dataset gets no answer from the session of the next", async () => {
+      lookLimit.value = 10;
+      await settledOpen();
+      const earlier = mocks.canvas.props!.isPlaceWhole!;
+      await open("C:/data/b.parquet");
+      const look = lookHandle();
+      deliverLook(look);
+      endLook(look);
+      await endTiles();
+      expect(mocks.canvas.props!.isPlaceWhole!(null), "setup: the next canvas is told whole").toBe(true);
+      expect(earlier(null), "the earlier canvas is not").toBe(false);
+    }, 120000);
+  });
 });

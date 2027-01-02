@@ -46,4 +46,16 @@ describe("clickEffect: the inspected feature's attributes (SHELL-MIGRATION-MILES
     expect(member).toEqual({ bounds, row, filter });
     expect(member?.filter).toBe(filter);
   });
+
+  // `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, section 4.
+  it("nothing found where the place is not whole changes nothing in Select, with a pin and in Navigate", () => {
+    const base: ViewState = { id: "view-1", resource: "ds_x", filter: null, style: DEFAULT_STYLE_STATE };
+    const pick = { streamHandle: "sh_c", batchSeq: 0, id: 2n, anchor: null };
+    const inspecting = applyViewTransition(base, { action: "inspect.set", params: { pick, bounds: { xmin: 10, ymin: 0, xmax: 11, ymax: 1 }, row: null } });
+    const pinned = applyViewTransition(inspecting, { action: "inspect.pin", params: { pinned: true } });
+    const views: [string, ViewState][] = [["in Select", { ...inspecting, tool: "select" }], ["with a pin", pinned], ["in Navigate", inspecting]];
+    for (const [where, view] of views) {
+      expect.soft(clickEffect(view, { kind: "nothing-not-loaded" }, null), where).toEqual({ lastClick: { kind: "nothing-not-loaded" }, transitions: [], row: null });
+    }
+  });
 });

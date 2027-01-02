@@ -1051,3 +1051,95 @@ describe("the status line during a move, with unplaced rows", () => {
     expect(rig.events.slice(sent).map((e) => e.kind)).toEqual(["candidate-fill-progress"]);
   });
 });
+
+// `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, section 4.
+describe("whether a click's place is whole", () => {
+  afterEach(() => {
+    lookLimit.lowered = null;
+  });
+  type Rig = Awaited<ReturnType<typeof openRig>>;
+  /** A tile that ended and is whole on the canvas. */
+  const wholeTile = (rig: Rig): string => {
+    const key = [...rig.tiles.values()].find((k) => rig.canvas.isTileCompleteInCandidateSet(k) && !rig.session.manager.isTileTracked(k));
+    expect(key, "setup: a tile ended whole").toBeDefined();
+    return key!;
+  };
+  const isWhole = (rig: Rig, key: string): boolean => rig.session.isPlaceWhole(rig.inside(key));
+  const oneTile = (ids: number[]) => {
+    let given = false;
+    return (): number[] => (given ? [] : ((given = true), ids));
+  };
+
+  it("a place is not whole while the unplaced rows are cut, failed, over their limit or lost", async () => {
+    lookLimit.lowered = 2; // the look reaches its limit, so only the tiles and the unplaced rows can answer
+    cap.vertices = 40;
+    const cut = await openRig();
+    await cut.open({ rowsFor: oneTile([101, 102, 103, 104, 105, 106]) });
+    cut.batch(cut.theAsk(), [201, 202, 203, 204]);
+    await settle();
+    expect(cut.words(), "setup: cut at the render budget").toMatch(OVER_BUDGET);
+    expect.soft(isWhole(cut, wholeTile(cut)), "cut at the render budget").toBe(false);
+
+    cap.vertices = null;
+    const afterEnd = async (terminal: Terminal): Promise<boolean> => {
+      const rig = await freshRig();
+      await rig.open();
+      rig.end(rig.theAsk(), terminal);
+      await settle();
+      return isWhole(rig, wholeTile(rig));
+    };
+    expect.soft(await afterEnd(coded(2, "engine.wkb: a point cut short")), "failed").toBe(false);
+    expect.soft(await afterEnd(countedEnd(0n, true)), "more than their limit").toBe(false);
+
+    cap.vertices = 20;
+    const lost = await freshRig();
+    await lost.open({ look: [9, 1] });
+    const first = lost.theAsk();
+    lost.batch(first, [9, 7]);
+    lost.batch(first, [7]);
+    lost.end(first, countedEnd(0n, false));
+    await settle();
+    expect(isWhole(lost, wholeTile(lost)), "setup: answered, the tile is whole").toBe(true);
+    await lost.move(FAR);
+    const [empty, full] = lost.openTiles();
+    lost.answer(empty);
+    lost.answer(full, [31, 32, 33]);
+    await settle();
+    expect(lost.ids(), "setup: a row of the answer went with its owner").not.toContain(9);
+    expect(lost.canvas.isTileCompleteInCandidateSet(lost.tiles.get(empty)!), "setup: the empty tile is whole").toBe(true);
+    expect.soft(isWhole(lost, lost.tiles.get(empty)!), "a row lost").toBe(false);
+  });
+
+  it("a place is not whole over a tile not on the map or marked partial, with the unplaced rows unavailable, or after a first look at its limit", async () => {
+    const OFF = "0:200"; // a tile that no plan asks for
+    /** The look fails after a batch, so it never counts; a move plans tiles, they end, and the unplaced rows are asked for. */
+    const moved = async (rig: Rig): Promise<void> => {
+      const look = await rig.reissue();
+      rig.batch(look, [1, 2]);
+      rig.end(look, coded(2, "engine.wkb: a point cut short"));
+      await rig.drain();
+      await rig.move(FAR);
+      await rig.drain();
+      expect(rig.asks.length, "setup: the unplaced rows are asked for").toBeGreaterThan(0);
+    };
+    const rig = await openRig();
+    await moved(rig);
+    rig.end(rig.asks.at(-1)!.stream, countedEnd(0n, false));
+    await settle();
+    const key = wholeTile(rig);
+    expect(isWhole(rig, key), "setup: answered, the tile is whole").toBe(true);
+    expect.soft(isWhole(rig, OFF), "a tile with no entry").toBe(false);
+    act(() => rig.canvas.markTilePartial(key));
+    expect.soft(isWhole(rig, key), "a tile marked partial").toBe(false);
+
+    const unusable = await freshRig();
+    unusable.refuseAsks.push(refusal("engine.no_covering_bbox"));
+    await moved(unusable);
+    expect.soft(isWhole(unusable, wholeTile(unusable)), "the unplaced rows unavailable").toBe(false);
+
+    lookLimit.lowered = 2;
+    const limited = await freshRig();
+    await limited.open();
+    expect.soft(isWhole(limited, OFF), "a first look at its limit").toBe(false);
+  });
+});
