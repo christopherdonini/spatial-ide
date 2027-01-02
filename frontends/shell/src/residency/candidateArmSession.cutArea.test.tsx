@@ -596,7 +596,7 @@ describe("the budget sentence where no area waits for room", () => {
     return { rig, scene };
   }
 
-  /** T is asked for again in a view with room, and that stream fails after rows T holds already; then the view over A and T, whose areas hold 36. */
+  /** T is asked for again in a view with room, and that stream fails after rows T holds already; then the view over A and T, which hold 36 with the look's row. */
   async function failedThenOverAandT() {
     const { rig, scene } = await cutTBesideAandV();
     await rig.showExactly(scene.s);
@@ -614,7 +614,7 @@ describe("the budget sentence where no area waits for room", () => {
   // Holds today's behaviour, which is wrong: form THE-BUDGET-SENTENCE-WHERE-NO-AREA-WAITS-TWO-PAGE-TESTS-PREREGISTRATION.md, node the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move.
   // RECORDED MUTATION (BS2, that form): in the `onTerminal` the session gives the manager, the failed end also runs `manager.setOverBudget(false)`.
   // OBSERVED AT 53ca5f6fc63a0bbd9a2af8abccf09960a8103e1c (mutation BS2): AssertionError: after T failed again: expected 'Filling has finished for this view, b…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
-  it("budget sentence, C1: today, and wrongly, after a cut area fails again the line says the render budget is full, and the next move does not ask for it", async () => {
+  it("budget sentence, C1: today, and wrongly, after a cut area fails again the line says the render budget is full, and a small move in that view does not ask for it", async () => {
     const { rig, scene } = await failedThenOverAandT();
     expect(rig.words(), "the budget line while T streams").toMatch(BUDGET_NO_ENDING);
     rig.fail(rig.handleFor(T)!);
