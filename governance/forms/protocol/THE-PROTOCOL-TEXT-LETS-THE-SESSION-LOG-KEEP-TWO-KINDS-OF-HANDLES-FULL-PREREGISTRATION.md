@@ -249,3 +249,25 @@ No string of the app changes, so no placeholder waits.
 ## 15. Amendments
 
 Empty when committed. Append-only.
+
+### Amendment 1, 2027-01-02 (post-result)
+
+*Written by the custodian on main, after both build gates and before the commit that it orders. Words alone.*
+
+Both build gates at 9696418de ended PASS WITH NOTES with nothing blocking (`state/consults/gates/2027-01-02-the-protocol-text-lets-the-session-log-keep-two-kinds-of-handles-build-gate-architect.md`, `state/consults/gates/2027-01-02-the-protocol-text-lets-the-session-log-keep-two-kinds-of-handles-build-gate-reviewer.md`). ADV-2027-01-02-10 (`state/directives/2027-01-02-advisor-ruling-adv-2027-01-02-10-the-protocols-exception-after-both-build-gates-one-sentence-for-the-note.md`) takes the architect's F1 letter for letter.
+
+**Pair 3 of section 2.3 changes in one line of its NEW,** and in nothing else. That line held this sentence, once:
+
+```
+§3 gains one exception, for that log and for those two kinds alone (docs/09, "The session log").
+```
+
+It now holds in its place:
+
+```
+§3 gains one exception, for that log and for those two kinds alone (docs/09, "The session log"). It does not cover one line on standard error that holds a dataset's handle, nor the page's own console, which gets both kinds: there §3 is not kept on the day of this note.
+```
+
+- The change goes in by one commit of words on the branch, with no second read. The four comparisons of section 8 run once more, T1 and T2 against pair 3 as it now stands.
+- The ceiling of section 9 holds: two files, eleven lines by git's count, as before, since the sentence stands within its line.
+- The moved line cites that the worker lists are not whole. The reviewer names two more, both stale before this piece: one in the comment on the wire code in `impl PublishError` (`kernel/src/publish/error.rs`), which goes to the next light batch, and one in section 8 of the protocol's text, which stays, as an earlier form left it there on purpose.

@@ -239,3 +239,27 @@ Empty.
 5. **If a gate finds that this is more than the correction of a reason,** it comes out of the piece and goes back to the advisor.
 6. **For the texts of this piece,** by item 4 of `state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-81-limitation-135-after-its-gate-and-one-untrue-clause.md`: where the three runs with the real program are told, the third is told in the words of that ruling's item 2, in the form, the pull request's text, the boundary's note and the limitation alike.
 7. **The human's word** on sections 3.1 and 12 is given: ADV-2027-01-01-68, approved on 2027-01-01. The sentences on the false success that section 7 takes out again stand on main since pull request 562.
+
+### Amendment 2, 2027-01-02 (post-result, closing): pull request 567 at 2e2bea1397d5e60c5c6a17bb589b597b902e5f18
+
+*Class 1, post-result. It opens no gate route. Ordered by ADV-2027-01-02-01 (`state/directives/2027-01-02-advisor-ruling-adv-2027-01-02-01-pull-request-567-after-both-build-gates-the-last-words-of-limitation-135.md`).* No sentence above is edited.
+
+**1. Size.** 605 lines added and 36 removed in twelve files, against main as taken in, 7408404e4. The ceilings of section 10 are 250 lines for product code and documents, 480 for tests, and twelve files. 463 of the added lines are tests. Over its own row of section 10: `kernel/tests/permission_boundary.rs`, 361 of 325; `kernel/src/permission/audit/reader.rs`, 20 added plus removed of 17. Neither is a stop there.
+
+**2. The gates.** One without a pass in all, the reviewer's form gate. The build gates at 2f83d553e ended PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-01-a-link-that-changes-and-the-place-of-a-bundle-build-gate-architect.md`, `state/consults/gates/2027-01-01-a-link-that-changes-and-the-place-of-a-bundle-build-gate-reviewer.md`). The reviewer's narrow read at 1fe01f77b ended the same way (`state/consults/gates/2027-01-02-a-link-that-changes-and-the-place-of-a-bundle-final-head-narrow-read-reviewer.md`).
+
+**3. After the build gates.** 6fac07b1e, the ruled words, comments and documents alone; b70fd640e, one assertion on the words "folder was moved"; 1fe01f77b, main taken in at 7408404e4 without a conflict. 2e2bea139, one clause of limitation 135: the pair of that read, as ruled in ADV-2027-01-02-11 (`state/directives/2027-01-02-advisor-ruling-adv-2027-01-02-11-the-changed-link-after-the-last-read-one-pair-for-limitation-135.md`), with no second read. Amendment 1 is carried out: its pair stands in the boundary's document.
+
+**4. Changes seen red by name after the gates:** the new assertion, under the reviewer's change O2; test 11, under its recorded change, in the shell's crate, as section 9 asks.
+
+**5. The kernel's tests, whole:** 711 passed, none failed, 60 ignored, at 2f83d553e (`state/consults/gates/2027-01-01-a-link-that-changes-and-the-place-of-a-bundle-build-worker-report.md`). After it no line under `kernel/src` changed; one comment in the shell's file and the one assertion of item 3 did.
+
+**6. Checks at 2e2bea139,** the head read from each job: every commit is signed off 164825185801, no profile path in the range 164825185392, ported-notices 164825185440 and 164825174526, cfg boundary 164825185821, the format of the Rust code 164825185738, the plan's checks 164825186025, the shell's checks 164825185765, the build of the installer 164825186170, the tests of the workspace on Windows 164825185723, on Ubuntu 164825185678, on macOS 164825185412.
+
+**7. Not shown:** a mapped drive or a share (ADV-2027-01-01-68 item 8: tried by nobody); the app's window; a work folder that lies in what replaces the destination's folder while the tool writes, by reading alone.
+
+**8. Carried on,** by ADV-2027-01-02-01 item 6: the half sentence for the boundary's document on a last name that ends in a full stop; the short Windows test for a parent folder whose name ends in one; the debt that the two modules name each other.
+
+**9. Holds.** Each hold of this piece was asked for through the machine's script and given back. The floor held at every reading.
+
+docs/09: changes what a grant and an audit record stand for, as wide as the approved ADV-2027-01-01-68 and no wider; no word of the document. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
