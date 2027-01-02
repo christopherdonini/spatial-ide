@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `3a001411be31bec61e3a2d100989467982c9a8a420ae84ba24506ca4aab300d5`) at `2027-01-01T19:46:26.640Z`.
+Generated from `PLAN.yaml` (sha256 `b5133416e41f0ae0c4d433f12987e4137a1e351d12fb0d50ac3272f5308065fd`) at `2027-01-02T00:02:41.752Z`.
 
 ## 1. Next
 
@@ -102,6 +102,7 @@ Generated from `PLAN.yaml` (sha256 `3a001411be31bec61e3a2d100989467982c9a8a420ae
 - **notices-payload-dist-asset** — The raw notice payload, about 3 MB, moves to a fetched dist asset (entry 62) (phase `prototype`) — never queued until placed
 - **pre-1-0-trademark-search** — The trademark register search with counsel before 1.0 (the human's own) (phase `prototype`) — never queued until placed
 - **guardian-parity-two-second-bound-met-under-load** — The two-second bound of the parity test (scripts/hooks/guardian-continuity-parity.test.mjs) was met by a real run under load: fixture PS2 was not read (phase `prototype`) — never queued until placed
+- **three-branches-on-github-that-are-the-humans-to-take-away** — Three branches on GitHub that only the human can take away (phase `prototype`) — never queued until placed
 - **governance-e3-module-claude-md** — Piece E3: a small generated CLAUDE.md per product module from the rules whose paths match, if reading 3 confirms on-demand loading (phase `prototype`) — never queued until placed
 - **governance-e4-rulebook-into-records** — Piece E4: the rest of AUTONOMY, AI_DEVELOPMENT and PRECEDENTS move into rule records, each rule when it is next touched or cited (phase `prototype`) — never queued until placed
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
@@ -155,6 +156,7 @@ Generated from `PLAN.yaml` (sha256 `3a001411be31bec61e3a2d100989467982c9a8a420ae
 - **the-same-colour-by-applied-again-after-an-open-over-a-changed-file-records-no-step** — The same Colour by applied again after an open over a changed file records no step, so the line stays (phase `prototype`) — never queued until placed
 - **the-reopen-suite-shows-one-resource-that-is-not-found** — The console of the reopen suite shows one resource that is not found (phase `prototype`) — never queued until placed
 - **known-limitations-the-button-for-a-changed-file-can-be-out-of-sight** — The list of limitations names the button for a changed file that can be out of sight (phase `prototype`) — never queued until placed
+- **known-limitations-item-136-the-buttons-of-a-question-can-move-under-the-pointer** — KNOWN-LIMITATIONS.md: item 136 says that the buttons of a question can move under a resting pointer (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
@@ -231,6 +233,7 @@ Generated from `PLAN.yaml` (sha256 `3a001411be31bec61e3a2d100989467982c9a8a420ae
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **the-status-bar-does-not-keep-the-place-of-its-sentence** — Status bar: its sentence keeps no place, so the items beside it jump when the sentence goes and comes (phase `prototype`) — never queued until placed
+- **the-over-budget-sentence-the-cases-that-are-left** — The sentence on the render budget: the cases that are left after the finished repairs (phase `prototype`) — never queued until placed
 - **the-first-load-is-kept-whole-while-its-extent-meets-the-view** — The rows of the first load are kept whole while its extent meets the view, and can keep a cut area empty (phase `prototype`) — never queued until placed
 - **the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move** — The sentence on the render budget can stand over an area that has filled, until the next move (phase `prototype`) — never queued until placed
 - **the-line-says-the-budget-is-full-where-one-large-feature-left-room** — Status line: where one feature is larger than the room that is left, the line can say that the render budget is full while part of it is free (phase `prototype`) — never queued until placed
@@ -268,9 +271,10 @@ Generated from `PLAN.yaml` (sha256 `3a001411be31bec61e3a2d100989467982c9a8a420ae
 - **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
 - **the-crs-form-keeps-its-loading-line-after-the-catalogue-call-has-failed** — The form for a reference system keeps its loading line after the catalogue call has failed (phase `prototype`) — never queued until placed
 - **the-consoles-fixed-sentence-names-a-log-that-can-lack-the-text** — The Console tells the operator to look in the session log where that log can lack the text (phase `prototype`) — never queued until placed
-- **known-limitations-item-136-a-click-made-without-reading-answers-a-discards-question** — KNOWN-LIMITATIONS.md: item 136 says that a click made without reading can answer the question before a Discard (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
+- **a-button-of-a-question-answers-only-a-pointer-that-came-onto-it** — A click on Keep can remove the entry: a button of a question answers only a pointer that came onto it (phase `prototype`) — never queued until placed
+- **the-question-before-a-recover-in-the-start-list-does-not-say-which-entry-was-pressed** — The question before a Recover in the list of the start does not say which entry was pressed (phase `prototype`) — never queued until placed
 - **an-open-dropped-beside-a-standing-question-gets-no-word-of-its-own** — An open that is dropped because a question already stands says nothing of itself (phase `prototype`) — never queued until placed
 - **the-test-of-the-not-applied-line-runs-past-its-time-limit** — The test of the not-applied line after a reopen runs past its time limit (phase `prototype`) — never queued until placed
 - **a-reopened-project-draws-the-map-at-another-zoom-than-its-scale-bar-says** — In a development build a reopened project draws the map at another zoom than its scale bar says, until the view moves (phase `prototype`) — never queued until placed
@@ -286,14 +290,15 @@ Generated from `PLAN.yaml` (sha256 `3a001411be31bec61e3a2d100989467982c9a8a420ae
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-map-that-never-drew-and-was-moved-can-stay-empty-after-a-second-request-that-brings-nothing** — A map that had drawn nothing and was moved can stay empty after a refused filter, and nothing says so (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
-- **the-session-log-gets-its-section-in-the-security-document** — The security document gets a section on what the session log may hold (phase `prototype`) — never queued until placed
 - **the-protocol-text-lets-the-session-log-keep-two-kinds-of-handles** — The text of the protocol gets an exception: the session log of the app may hold the handles of streams and datasets (phase `prototype`) — never queued until placed
+- **standard-error-and-the-pages-console-hold-handles** — Standard error and the page console hold handles that the protocol text says are never logged (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
 - **the-next-release-page-what-the-old-quickstart-said** — The page of the next release: what the old QUICKSTART said and the one of v0.2.0 does not, and where the README sends its reader (phase `prototype`) — never queued until placed
+- **the-next-light-batch-the-items-ruled-into-it** — The next light batch: the items that a ruling has sent into it (phase `prototype`) — never queued until placed
 - **the-filing-tools-privacy-screen-reads-compressed-pixels-as-text** — The privacy screen of the filing tool reads compressed pixels as text (phase `prototype`) — never queued until placed
 - **two-comments-that-name-a-place-the-code-has-left** — Two comments that name a place the code has left: a recorded mutation in the publish module and a pointer by line into the error file (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed

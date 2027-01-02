@@ -44,6 +44,16 @@ ADR-020's own consequence follows for every end user, not only a developer runni
 *"with no CSP, any script that reaches the shell's page inherits the admitted origin"*
 (ADR-020:111-113) — packaging changes who this reaches, not the mechanism.
 
+## The session log
+
+The app writes a log of each session into the user's own folder on this computer. The app sends it nowhere and deletes none of the earlier ones.
+
+**What it may hold.** The app's own words, codes, numbers and handles. It does not hold text that the user typed, a value from a file, the name of a column, or a path. One exception: the text of an error that the app did not expect is written as it came, so that a fault can be found.
+
+**Secrets.** The line on credential leakage above is read so for this log. The one secret that the app holds as a secret today is its session token. The app removes the token, in its exact text, from the lines that the page writes and from the lines that record the main window's address. Its other lines are not made from the token. The token written another way, in another case or encoding, is not recognised. A password or key that a user types into a filter or another open field is not recognised as a secret either; it is typed text, and the paragraph before this one covers it.
+
+**Not yet kept.** On 2026-12-31 not every line of the log keeps the paragraph on what it may hold, and the lines that record the main window's address are written without the removal of the token. Until both paragraphs are kept, KNOWN-LIMITATIONS says what the log can hold. This paragraph is taken out when a gate has found that they are.
+
 ## Predicate admission (control-plane filter parsing)
 
 `viewport_query`'s row-filter predicate (ADR-021, Proposed *[dated correction, 2026-09-07: Accepted 2026-08-13; the word is retained and corrected here, not rewritten]*) is caller-authored SQL text reaching a
@@ -64,4 +74,4 @@ User workflows and project data never become training material by default. This 
 
 ## To be specified
 
-Audit-log retention, per-workspace allowed-domain lists, data licensing and attribution tracking on import and publish.
+Audit-log and session-log retention, per-workspace allowed-domain lists, data licensing and attribution tracking on import and publish.
