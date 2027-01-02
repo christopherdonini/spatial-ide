@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `8367ae34a4a42e0a91434b7db5acf45893faf415fc99f048c5f4a05f2c91c23d`) at `2027-01-01T23:21:34.908Z`.
+Generated from `PLAN.yaml` (sha256 `b5133416e41f0ae0c4d433f12987e4137a1e351d12fb0d50ac3272f5308065fd`) at `2027-01-02T00:02:41.752Z`.
 
 ## 1. Next
 
@@ -156,6 +156,7 @@ Generated from `PLAN.yaml` (sha256 `8367ae34a4a42e0a91434b7db5acf45893faf415fc99
 - **the-same-colour-by-applied-again-after-an-open-over-a-changed-file-records-no-step** — The same Colour by applied again after an open over a changed file records no step, so the line stays (phase `prototype`) — never queued until placed
 - **the-reopen-suite-shows-one-resource-that-is-not-found** — The console of the reopen suite shows one resource that is not found (phase `prototype`) — never queued until placed
 - **known-limitations-the-button-for-a-changed-file-can-be-out-of-sight** — The list of limitations names the button for a changed file that can be out of sight (phase `prototype`) — never queued until placed
+- **known-limitations-item-136-the-buttons-of-a-question-can-move-under-the-pointer** — KNOWN-LIMITATIONS.md: item 136 says that the buttons of a question can move under a resting pointer (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
@@ -272,6 +273,7 @@ Generated from `PLAN.yaml` (sha256 `8367ae34a4a42e0a91434b7db5acf45893faf415fc99
 - **the-consoles-fixed-sentence-names-a-log-that-can-lack-the-text** — The Console tells the operator to look in the session log where that log can lack the text (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
+- **a-button-of-a-question-answers-only-a-pointer-that-came-onto-it** — A click on Keep can remove the entry: a button of a question answers only a pointer that came onto it (phase `prototype`) — never queued until placed
 - **the-question-before-a-recover-in-the-start-list-does-not-say-which-entry-was-pressed** — The question before a Recover in the list of the start does not say which entry was pressed (phase `prototype`) — never queued until placed
 - **an-open-dropped-beside-a-standing-question-gets-no-word-of-its-own** — An open that is dropped because a question already stands says nothing of itself (phase `prototype`) — never queued until placed
 - **the-test-of-the-not-applied-line-runs-past-its-time-limit** — The test of the not-applied line after a reopen runs past its time limit (phase `prototype`) — never queued until placed
@@ -289,6 +291,7 @@ Generated from `PLAN.yaml` (sha256 `8367ae34a4a42e0a91434b7db5acf45893faf415fc99
 - **a-map-that-never-drew-and-was-moved-can-stay-empty-after-a-second-request-that-brings-nothing** — A map that had drawn nothing and was moved can stay empty after a refused filter, and nothing says so (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
 - **the-protocol-text-lets-the-session-log-keep-two-kinds-of-handles** — The text of the protocol gets an exception: the session log of the app may hold the handles of streams and datasets (phase `prototype`) — never queued until placed
+- **standard-error-and-the-pages-console-hold-handles** — Standard error and the page console hold handles that the protocol text says are never logged (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed
