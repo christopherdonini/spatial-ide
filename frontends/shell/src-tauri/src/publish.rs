@@ -417,7 +417,7 @@ fn display_path(path: &std::path::Path) -> String {
 ///    name is looked for at the resolved path and at the picked one, each by a call that does not
 ///    follow a link (a link whose target is gone holds its name): the resolved path has the
 ///    verbatim prefix on Windows, which does not read a name such as `parcels.` as `parcels`, and the
-///    kernel's own check looks at the picked path.
+///    kernel's own check looks at the resolved path in its ordinary spelling.
 /// 3. The summary is recomposed from this call's inputs and its digest compared with `summary_digest`;
 ///    a mismatch refuses nothing here, the approval below withholds its answer.
 /// 4. The pin (cancellable, reporting through `on_pin_progress`), then `preflight`.
@@ -4091,5 +4091,46 @@ mod tests {
         assert_eq!(first, ExitAction::PreventAndDrain);
         assert!(cancelled, "the registered token must be cancelled");
         assert_eq!(second, ExitAction::Proceed, "a drain has already begun");
+    }
+
+    /// The link in the picked path is pointed at a second folder while the source is read again.
+    // RECORDED MUTATION: the kernel's `Staging::create` is given `&req.destination`; expected failure: the assert that the outcome is a success.
+    #[test]
+    fn a_link_changed_while_the_source_is_read_again_never_moves_the_export() {
+        let (_guard, d, log) = logged_workspace("link-changed-at-verify");
+        let inputs = inputs_for(fixture(&d, 50));
+        let digest = digest_of(&inputs);
+        let (link, first, second) = (d.join("link"), d.join("first"), d.join("second"));
+        std::fs::create_dir(&first).unwrap();
+        std::fs::create_dir(&second).unwrap();
+        make_link(&link, &first);
+        let _link = LinkGuard(link.clone());
+        let progress = EventProgress::new("link".into(), |event: PublishProgressEvent| {
+            if event.phase == publish::PublishPhase::VerifyingSource.as_str() {
+                drop(LinkGuard(link.clone()));
+                make_link(&link, &second);
+            }
+        });
+
+        let outcome = export_with_progress(
+            &Mutex::new(GrantSet::new()),
+            &inputs,
+            &digest,
+            Some(link.join("out")),
+            &CancelToken::new(),
+            None,
+            Some(&progress),
+        );
+
+        let landed = listing(&second);
+        assert_eq!(landed, Vec::<String>::new(), "got {outcome:?}");
+        assert!(
+            matches!(outcome, ExportOutcome::Success { .. }),
+            "got {outcome:?}"
+        );
+        assert!(first.join("out").join("manifest.json").is_file());
+        let records = audit_records(&log);
+        let recorded = records[0]["destination"].as_str().unwrap();
+        assert!(recorded.ends_with("/first/out"), "{recorded}");
     }
 }

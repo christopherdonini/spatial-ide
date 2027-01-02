@@ -14,8 +14,8 @@
 //! cleaned as said above, and the rest hold a constant, a computed hash or number, or a `--name`
 //! of ASCII letters, digits, `-`, `_` and `.` alone.
 //!
-//! **Left raw:** the `bundle` row of
-//! `publish-bundle`, and its row when there is no Ctrl-C handler; the library's own prints
+//! **Left raw:** the row of
+//! `publish-bundle` when there is no Ctrl-C handler; the library's own prints
 //! (`permission::boundary`, `publish`'s staging folder, the session end in `lib.rs`,
 //! `project::store`); the rows `dataset` and `connection` of `slice-host`; the stdout of
 //! `verify-bundle` and of `make-fixture`; `verify-bundle`'s stderr for an unknown argument and for a

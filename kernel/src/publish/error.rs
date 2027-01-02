@@ -35,6 +35,12 @@ pub enum PublishError {
         detail: String,
     },
 
+    /// The destination's folder is not where it was when the destination was read. Raised
+    /// directly after the work folder is made, before anything is written into it.
+    DestinationMoved {
+        path: String,
+    },
+
     /// The filesystem ran out of room, **detected at write time**.
     ///
     /// No pre-flight prediction is made and none is claimed: the final size is not known before the
@@ -300,6 +306,7 @@ impl PublishError {
             Self::ReaderCeilingExceeded { .. } => "publish.reader_ceiling_exceeded",
             Self::Cancelled => "publish.cancelled",
             Self::StagingNotRemoved { .. } => "publish.staging_not_removed",
+            Self::DestinationMoved { .. } => "publish.destination_moved",
             Self::Engine(_) => "publish.engine",
             Self::Style(_) => "publish.style",
             Self::Canonical(_) => "publish.canonical",
@@ -463,11 +470,17 @@ impl std::fmt::Display for PublishError {
                 "cancelled: no bundle exists under the destination name and the staging directory \
                  has been removed"
             ),
+            Self::DestinationMoved { path } => write!(
+                f,
+                "refused: the folder {path} was moved, renamed, removed or replaced after the \
+                 destination was read. No bundle was published. Look at that folder, then publish \
+                 again."
+            ),
             Self::StagingNotRemoved { after, path, detail } => write!(
                 f,
                 "publish failed ({after}) and the staging directory `{path}` could not then be \
                  removed ({detail}). Both are reported: the first is what went wrong, the second \
-                 is what is still on disk"
+                 is what may still be on disk"
             ),
             Self::Engine(e) => write!(f, "{e}"),
             Self::Style(e) => write!(f, "{e}"),

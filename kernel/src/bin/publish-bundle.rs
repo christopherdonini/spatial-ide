@@ -413,6 +413,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             // destination's final path component, so a script that outlives an `--out` change is
             // refused rather than silently approving a different destination. Omitting the flag is
             // not "no approval" — it means the interactive prompt, which asks for the same name.
+            // The argument is compared with that last name alone, so a change of the parent folder
+            // alone is not caught by it.
             "--approve" => approve = Some(nonempty(&mut args, "--approve")?),
             // Scopes the grant to a **directory** rather than to the one bundle. Separate from
             // `--out` on purpose: it is the only part of a self-minted grant that is not a
@@ -674,7 +676,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let outcome = boundary::execute(&attempt, &cancel, Some(&Console))?;
 
     // Facts. No budget, no percentile, no comparison with anything.
-    println!("bundle            {}", outcome.bundle_path.display());
+    let bundle = outcome.bundle_path.display().to_string();
+    println!("bundle            {}", shown_text(&bundle));
     println!("rows              {}", outcome.rows);
     println!("partitions        {}", outcome.partitions);
     println!("total bytes       {}", outcome.total_bytes);

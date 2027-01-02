@@ -1391,3 +1391,364 @@ fn a_box_over_a_file_with_no_covering_still_reaches_the_approval_and_leaves_both
     assert_eq!(outcome["error_kind"], "Engine");
     no_side_effect(&d, &dest);
 }
+
+// ---- 13. a link or a folder changed while a publish runs -------------------------------------------
+
+/// A link at `link` to the folder `target`, as `project_reopen.rs`'s `link_to` makes it: a junction
+/// on Windows, which needs no privilege, and a symlink elsewhere.
+fn link_to(link: &Path, target: &Path) {
+    #[cfg(windows)]
+    {
+        // `cmd` reads a `/` in a path as a switch, so both paths are given with `\`.
+        let back = |p: &Path| p.display().to_string().replace('/', "\\");
+        let made = std::process::Command::new("cmd")
+            .args(["/C", "mklink", "/J"])
+            .arg(back(link))
+            .arg(back(target))
+            .output()
+            .expect("cmd");
+        assert!(made.status.success(), "mklink /J: {made:?}");
+    }
+    #[cfg(not(windows))]
+    std::os::unix::fs::symlink(target, link).expect("symlink");
+}
+
+/// Takes the link at `link` away: `remove_dir` takes a junction, `remove_file` a symlink.
+fn unlink(link: &Path) {
+    let gone = std::fs::remove_dir(link).or_else(|_| std::fs::remove_file(link));
+    gone.unwrap();
+}
+
+/// Points the link at `link` to `target` instead.
+fn point(link: &Path, target: &Path) {
+    unlink(link);
+    link_to(link, target);
+}
+
+/// `link`, leading to the empty folder `first`, beside the empty folder `second`.
+fn linked(d: &Path) -> (PathBuf, PathBuf, PathBuf) {
+    let (link, first, second) = (d.join("link"), d.join("first"), d.join("second"));
+    std::fs::create_dir(&first).unwrap();
+    std::fs::create_dir(&second).unwrap();
+    link_to(&link, &first);
+    (link, first, second)
+}
+
+/// The names in `dir`, sorted and joined; a folder that is not there has none.
+fn names(dir: &Path) -> String {
+    let entries = std::fs::read_dir(dir).into_iter().flatten();
+    let mut all: Vec<_> = entries.map(|e| e.unwrap().file_name()).collect();
+    all.sort();
+    let all: Vec<_> = all.iter().map(|name| name.to_string_lossy()).collect();
+    all.join(",")
+}
+
+/// The names in two folders, side by side.
+fn both(a: &Path, b: &Path) -> String {
+    format!("{}|{}", names(a), names(b))
+}
+
+/// The record's outcome and error kind.
+fn how(record: &serde_json::Value) -> String {
+    format!("{} {}", record["outcome"], record["error_kind"]).replace('"', "")
+}
+
+/// The files that `bundle`'s manifest lists and that are not there; none where there is no manifest.
+fn lacking(bundle: &Path) -> String {
+    let Ok(text) = std::fs::read_to_string(bundle.join("manifest.json")) else {
+        return String::new();
+    };
+    let manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let lists = [&manifest["data"]["partitions"], &manifest["viewer"]];
+    let assets = lists.iter().flat_map(|list| list.as_array().unwrap());
+    let mut listed: Vec<&str> = assets.map(|a| a["path"].as_str().unwrap()).collect();
+    listed.push(spatial_kernel::bundle::STYLE_PATH);
+    listed.retain(|path| !bundle.join(path).is_file());
+    listed.join(",")
+}
+
+/// Does its action while the prompt waits, then types the name that the prompt asks for.
+struct Meanwhile<F: Fn()>(F);
+
+impl<F: Fn()> ApprovalSource for Meanwhile<F> {
+    fn respond(&self, prompt: &ApprovalPrompt) -> Result<Approval, PermissionError> {
+        (self.0)();
+        Ok(Approval::new(prompt.confirmation_phrase.clone()))
+    }
+    fn route(&self) -> ApprovalRoute {
+        ApprovalRoute::Interactive
+    }
+}
+
+/// Does its action when the publish reports the phase; with `None`, its first written partition.
+struct At<F: Fn() + Send + Sync>(Option<PublishPhase>, F);
+
+impl<F: Fn() + Send + Sync> PublishProgress for At<F> {
+    fn phase(&self, phase: PublishPhase) {
+        if self.0 == Some(phase) {
+            (self.1)();
+        }
+    }
+    fn partition_written(&self, index: usize, _: usize, _: u64) {
+        if self.0.is_none() && index == 0 {
+            (self.1)();
+        }
+    }
+}
+
+/// What one attempt gave: its result, and the log's intent and outcome.
+type Attempted = (
+    Result<spatial_kernel::publish::PublishOutcome, BoundaryError>,
+    serde_json::Value,
+    serde_json::Value,
+);
+
+/// One publish of a fixture in `d` to `dest`, under a grant for `dest` or for the folder given.
+fn attempt(
+    d: &Path,
+    dest: &Path,
+    folder: Option<&Path>,
+    approval: &dyn ApprovalSource,
+    progress: Option<&dyn PublishProgress>,
+) -> Attempted {
+    let (ds, v, log) = (pinned(&fixture(d)), viewer(), d.join("audit.jsonl"));
+    let source = SourceScope {
+        dataset_name: "parcels".into(),
+        content_hash: format!("sha256:{}", ds.content_pin().unwrap().hash()),
+    };
+    let scope = match folder {
+        Some(folder) => DestinationScope::direct_child_of(folder),
+        None => DestinationScope::exact(dest),
+    };
+    let (publish, minute) = (OperationKind::Publish, Duration::from_secs(60));
+    let grant = PublishGrant::new(publish, source, scope.unwrap(), principal(), minute);
+    let mut grants = GrantSet::new();
+    grants.add(grant.unwrap()).unwrap();
+    let req = request(&ds, &v, dest.to_path_buf());
+    let cancel = CancelToken::new();
+    let result = run_attempt(&log, &req, &grants, approval, &cancel, progress);
+    let (intent, outcome) = Log::read(&log).intent_and_outcome();
+    (result, intent, outcome)
+}
+
+/// The bundle stands in the folder that was resolved and recorded, whatever the link leads to after.
+// RECORDED MUTATION: `execute` passes `&req.destination`; expected failure: the assert_eq of the two folders' names.
+#[test]
+fn a_link_changed_while_the_approval_waits_never_moves_the_bundle() {
+    for folder_grant in [false, true] {
+        let d = workspace(&format!("link-at-prompt-{folder_grant}"));
+        let (link, first, second) = linked(&d);
+        let change = Meanwhile(|| point(&link, &second));
+        let folder = folder_grant.then_some(first.as_path());
+        let (result, intent, record) = attempt(&d, &link.join("out"), folder, &change, None);
+        assert_eq!(both(&first, &second), "out|", "{record}");
+        let shown = result.expect("the approved publish").bundle_path;
+        let manifest = std::fs::read(first.join("out").join("manifest.json")).unwrap();
+        let hash = spatial_renderer::canonical::sha256_hex(&manifest);
+        assert_eq!(record["manifest_hash"], hash);
+        let recorded = intent["destination"].as_str().unwrap();
+        assert!(recorded.ends_with("/first/out"), "{recorded}");
+        let led = std::fs::canonicalize(&shown).unwrap();
+        assert_eq!(led, first.join("out"), "{shown:?}");
+    }
+}
+
+/// One publish through a link that is pointed at a second folder when the publish reports `at`.
+fn changed_at(name: &str, at: Option<PublishPhase>) {
+    let d = workspace(name);
+    let (link, first, second) = linked(&d);
+    let change = At(at, || point(&link, &second));
+    let approval = PreNamedApproval("out".into());
+    let (result, _, record) = attempt(&d, &link.join("out"), None, &approval, Some(&change));
+    result.expect("the publish");
+    assert_eq!(both(&first, &second), "out|", "{record}");
+}
+
+/// The work folder lies in the resolved folder from its first moment.
+// RECORDED MUTATION: `Staging::create` is given `&req.destination`; expected failure: the expect.
+#[test]
+fn a_link_changed_while_the_source_is_read_again_never_moves_the_bundle() {
+    changed_at("link-at-verify", Some(PublishPhase::VerifyingSource));
+}
+
+/// The rename, too, ends in the resolved folder.
+// RECORDED MUTATION: the rename goes to `&req.destination`; expected failure: the assert_eq of the two folders' names.
+#[test]
+fn a_link_changed_while_files_are_written_leaves_the_bundle_in_its_place() {
+    changed_at("link-at-write", None);
+}
+
+/// A real folder that became a link before the writing is not written into.
+// RECORDED MUTATION: `lies_in` always gives `Ok`; expected failure: the expect_err.
+#[test]
+fn a_folder_replaced_by_a_link_while_the_approval_waits_is_refused_and_leaves_nothing() {
+    let d = workspace("folder-to-link-at-prompt");
+    let (folder, other) = (d.join("folder"), d.join("other"));
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&other).unwrap();
+    let change = Meanwhile(|| {
+        std::fs::remove_dir(&folder).unwrap();
+        link_to(&folder, &other);
+    });
+    let (result, _, record) = attempt(&d, &folder.join("out"), None, &change, None);
+    let e = result.expect_err("a publish into a folder that became a link");
+    let message = e.to_string();
+    eprintln!("{message}");
+    let BoundaryError::Publish(e) = e else {
+        panic!("not a publish error: {message}");
+    };
+    assert_eq!(e.code(), "publish.destination_moved", "{message}");
+    assert_eq!(how(&record), "refused DestinationMoved");
+    assert_eq!(both(&folder, &other), "|");
+    assert!(!message.contains(r"\\?\"), "{message}");
+    assert!(message.contains("folder was moved"), "{message}");
+}
+
+/// A work folder that is gone from its path gets no bundle, and the person is told.
+// RECORDED MUTATION: `create_dir` makes missing folders again; expected failure: the assert that no bundle is there. A second one: `remove` is silent where the work folder is missing; expected failure: the assert_eq of the record.
+#[test]
+fn a_folder_replaced_or_deleted_while_the_source_is_read_again_gets_no_bundle() {
+    for deleted in [false, true] {
+        let d = workspace(&format!("folder-at-verify-{deleted}"));
+        let (folder, moved) = (d.join("folder"), d.join("moved"));
+        std::fs::create_dir(&folder).unwrap();
+        let change = At(Some(PublishPhase::VerifyingSource), || {
+            if deleted {
+                std::fs::remove_dir_all(&folder).unwrap();
+            } else {
+                std::fs::rename(&folder, &moved).unwrap();
+                std::fs::create_dir(&folder).unwrap();
+            }
+        });
+        let approval = PreNamedApproval("out".into());
+        let dest = folder.join("out");
+        let (result, _, record) = attempt(&d, &dest, None, &approval, Some(&change));
+        let landed = dest.exists() || moved.join("out").exists();
+        assert!(!landed, "deleted {deleted}: {result:?}");
+        let message = result.expect_err("the publish").to_string();
+        eprintln!("{message}");
+        assert_eq!(how(&record), "failed StagingNotRemoved", "{message}");
+        let told = message.contains("is what may still be on disk");
+        assert!(told, "{message}");
+    }
+}
+
+/// With nothing at the link's name, the bundle goes where the link led when it was read.
+// RECORDED MUTATION: `execute` passes `&req.destination`; expected failure: the expect.
+#[test]
+fn a_link_taken_away_while_the_approval_waits_still_publishes_where_it_led() {
+    let d = workspace("link-taken-away");
+    let (link, first, _) = linked(&d);
+    let change = Meanwhile(|| unlink(&link));
+    let (result, _, record) = attempt(&d, &link.join("out"), None, &change, None);
+    result.expect("the approved publish");
+    assert_eq!(names(&first), "out", "{record}");
+}
+
+/// A link that stays: nothing is refused, long paths are written, and the real folder is named.
+// RECORDED MUTATION: `written_as` gives back `resolved`; expected failure, on Windows: the assert that the path has no long prefix.
+#[test]
+fn a_link_that_stays_publishes_and_the_outcome_names_the_real_folder() {
+    let d = workspace("link-that-stays");
+    let deep = "e".repeat(120);
+    let real = d.join("d".repeat(120)).join(&deep);
+    std::fs::create_dir_all(&real).unwrap();
+    link_to(&d.join("link"), &real);
+    let approval = PreNamedApproval("out".into());
+    let dest = d.join("link").join("out");
+    let (result, _, _) = attempt(&d, &dest, None, &approval, None);
+    let shown = result.expect("the publish").bundle_path;
+    assert_eq!(std::fs::canonicalize(&shown).unwrap(), real.join("out"));
+    assert!(shown.ends_with(Path::new(&deep).join("out")), "{shown:?}");
+    assert!(!shown.to_string_lossy().starts_with(r"\\?\"), "{shown:?}");
+    let file = shown.join("viewer").join("index.html");
+    assert!(file.is_file() && file.as_os_str().len() > 260, "{file:?}");
+}
+
+/// Windows drops a full stop at a name's end from an ordinary path, and the publish still does.
+// RECORDED MUTATION: `written_as` gives back `resolved`; expected failure: the assert_eq of the folder's names.
+#[cfg(windows)]
+#[test]
+fn a_name_that_ends_in_a_full_stop_lands_as_before() {
+    let d = workspace("full-stop");
+    // The ordinary spelling: behind the long prefix, Windows keeps the full stop.
+    let temp = std::env::temp_dir().join("spatial-kernel-permission-tests");
+    let typed = temp.join("full-stop").join("q6.");
+    let approval = PreNamedApproval("q6.".into());
+    let (result, _, _) = attempt(&d, &typed, None, &approval, None);
+    result.expect("the publish");
+    assert_eq!(names(&d), "audit.jsonl,parcels.parquet,q6");
+}
+
+/// The request's own path is read to resolve it, once in each of two places, and nowhere else.
+/// This counts words in the source files, so it cannot see a read through another name.
+// RECORDED MUTATION: `run_inner` reads `req.destination` once, or `publish_unguarded` reads it a second time; expected failure: the assert_eq.
+#[test]
+fn the_requests_own_destination_is_read_in_two_places() {
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let (mut read, mut stack) = (Vec::new(), vec![src.clone()]);
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            let file = path.strip_prefix(&src).unwrap().display().to_string();
+            let text = std::fs::read_to_string(&path).unwrap();
+            let code = text.lines().filter(|l| !l.trim_start().starts_with("//"));
+            let found = code.flat_map(|line| line.matches("req.destination"));
+            read.extend(found.map(|_| file.replace('\\', "/")));
+        }
+    }
+    read.sort();
+    assert_eq!(read, ["permission/boundary.rs", "publish/mod.rs"]);
+}
+
+/// No success over a bundle that lacks files, for a link pointed elsewhere and for a real folder
+/// replaced by a link. Both are run before either is judged, so that one run shows both.
+// RECORDED MUTATION: `Staging::create` is given `&req.destination`; expected failure: the first case's expect. For the second case, `create_dir` makes missing folders again; expected failure: the assert_eq of what the bundles lack.
+#[test]
+fn a_link_changed_while_the_viewer_is_written_never_leaves_a_bundle_without_its_data() {
+    let approval = PreNamedApproval("out".into());
+    let phase = Some(PublishPhase::WritingViewer);
+
+    let d = workspace("viewer-link");
+    let (link, first, second) = linked(&d);
+    let change = At(phase, || point(&link, &second));
+    let (pointed, _, _) = attempt(&d, &link.join("out"), None, &approval, Some(&change));
+
+    let b = workspace("viewer-folder");
+    let (folder, other, moved) = (b.join("folder"), b.join("other"), b.join("moved"));
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::create_dir(&other).unwrap();
+    let change = At(phase, || {
+        std::fs::rename(&folder, &moved).unwrap();
+        link_to(&folder, &other);
+    });
+    let (replaced, _, _) = attempt(&b, &folder.join("out"), None, &approval, Some(&change));
+
+    let lacks = [lacking(&second.join("out")), lacking(&other.join("out"))];
+    assert_eq!(lacks, ["", ""], "files a bundle lacks: link, folder");
+    pointed.expect("the link pointed elsewhere");
+    assert_eq!(both(&first, &second), "out|");
+    assert_eq!(lacking(&first.join("out")), "");
+    assert!(replaced.is_err(), "{replaced:?}");
+    assert_eq!(names(&other), "");
+    assert!(!moved.join("out").exists());
+}
+
+/// As before: the kind, no code of the system. Not as before: the path is the destination, the text the resolver's own.
+// RECORDED MUTATION: the resolver's error becomes `PublishError::Io`; expected failure: the panic.
+#[test]
+fn an_unguarded_publish_into_a_missing_folder_is_not_writable() {
+    let d = workspace("unguarded-missing");
+    let (ds, v) = (pinned(&fixture(&d)), viewer());
+    let req = request(&ds, &v, d.join("missing").join("out"));
+    let cancel = CancelToken::new();
+    let e = spatial_kernel::publish::publish_unguarded(&req, &cancel, None).unwrap_err();
+    let PublishError::DestinationNotWritable { raw_os_error, .. } = &e else {
+        panic!("{e:?}");
+    };
+    assert_eq!(*raw_os_error, None, "{e:?}");
+}

@@ -246,6 +246,7 @@ fn error_kind(e: &BoundaryError) -> &'static str {
             PublishError::ReaderCeilingExceeded { .. } => "ReaderCeilingExceeded",
             PublishError::Cancelled => "Cancelled",
             PublishError::StagingNotRemoved { .. } => "StagingNotRemoved",
+            PublishError::DestinationMoved { .. } => "DestinationMoved",
             PublishError::Engine(_) => "Engine",
             PublishError::Style(_) => "Style",
             PublishError::Canonical(_) => "Canonical",
@@ -281,12 +282,13 @@ fn outcome_of(e: &BoundaryError) -> Outcome {
 /// survived. Classifying the pair as `failed` would file an operator's Ctrl-C as a machine fault;
 /// classifying it as whatever it wraps would lose the debris. So the record carries both — `outcome`
 /// comes from the inner cause (recursively, since the wrapper carries a whole `PublishError`) and
-/// `error_kind` stays `StagingNotRemoved`, which is what tells a reader something is still on disk.
+/// `error_kind` stays `StagingNotRemoved`, which tells a reader something may still be on disk.
 fn publish_outcome(e: &PublishError) -> Outcome {
     match e {
         PublishError::Cancelled => Outcome::Cancelled,
         PublishError::StagingNotRemoved { after, .. } => publish_outcome(after),
         PublishError::DestinationExists { .. }
+        | PublishError::DestinationMoved { .. }
         | PublishError::SourceNotPinned
         | PublishError::LicenseNotCarryable { .. }
         | PublishError::LicenseDeclaredTwice { .. }
@@ -429,7 +431,7 @@ pub fn execute(
     ctx.note_grant(grant, now);
 
     // ---- 7. the operation ----------------------------------------------------------------------
-    let result = publish::publish_prepared(req, pre, cancel, progress);
+    let result = publish::publish_prepared(req, &destination, pre, cancel, progress);
 
     // ---- 8. the outcome ------------------------------------------------------------------------
     match result {
@@ -533,7 +535,8 @@ pub fn confirmation_phrase(resolved_destination: &std::path::Path) -> String {
 /// rename and hashes the bytes that exist, which is the same discipline `Staging::write` uses.
 ///
 /// `None` when it cannot be read. A missing hash in the record is honest; a fabricated one would
-/// not be, and the publish itself has already succeeded.
+/// not be, and the publish itself has already succeeded. Where the destination's folder is replaced
+/// by a link after the rename, the hash that is read can be missing or another bundle's.
 fn manifest_hash(bundle: &PathBuf) -> Option<String> {
     let path = bundle.join(crate::bundle::MANIFEST_PATH);
     let bytes = std::fs::read(path).ok()?;
