@@ -2740,6 +2740,7 @@ export default function App() {
                    * is drawn last; the drawn set and the shown view box come back (sections 2.2 and 2.3; Amendments 2 item 2 and 3). */
                   tool={tool}
                   onClickPick={handleClickPick}
+                  isPlaceWhole={(place) => admitted.dataset === admittedDatasetRef.current && (candidateSessionRef.current?.isPlaceWhole(place) ?? false)}
                   highlight={highlight}
                   onSelectionDrawnChange={(ids) => {
                     if (admitted.dataset === admittedDatasetRef.current) setDrawnState({ resource: admitted.dataset, ids });

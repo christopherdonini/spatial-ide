@@ -27,6 +27,7 @@ import type { LastClick } from "./FeatureTab";
  * - **Below the 9 px rule:** nothing changes in any tool; the last-click line carries the refusal's own text.
  * - **A click on nothing:** changes no selection in any tool or mode. In Navigate it clears an inspected feature that is
  *   not pinned; in Select it does nothing (B1).
+ * - **Nothing found where the place is not known to be whole:** nothing changes in any tool, and no row is recorded.
  * - **Select, on a feature:** the selection changes by the mode and the inspected feature is untouched (A4).
  * - **Navigate, on a feature:** it inspects and the selection is untouched, unless a feature is pinned: then the pinned one
  *   is kept and the last-click line names the clicked one and says so (A5).
@@ -34,7 +35,8 @@ import type { LastClick } from "./FeatureTab";
 export type ClickInput =
   | { readonly kind: "feature"; readonly pick: InspectedPick; readonly bounds: AuthoritativeBbox; readonly row: AttributeRow | "not-held" | null; readonly filter: Filter | null }
   | { readonly kind: "below-pick-resolution" }
-  | { readonly kind: "nothing" };
+  | { readonly kind: "nothing" }
+  | { readonly kind: "nothing-not-loaded" };
 
 interface ClickEffect {
   readonly lastClick: LastClick;
@@ -45,7 +47,7 @@ interface ClickEffect {
 
 export function clickEffect(view: ViewState, click: ClickInput, endedBy: SessionEndReason | null): ClickEffect {
   if (endedBy !== null) return { lastClick: { kind: "session-ended", reason: endedBy }, transitions: [], row: null };
-  if (click.kind === "below-pick-resolution") return { lastClick: click, transitions: [], row: null };
+  if (click.kind === "below-pick-resolution" || click.kind === "nothing-not-loaded") return { lastClick: click, transitions: [], row: null };
   const navigate = viewTool(view) === "navigate";
   if (click.kind === "nothing") {
     const clears = navigate && !viewPinned(view) && viewInspected(view) !== null;

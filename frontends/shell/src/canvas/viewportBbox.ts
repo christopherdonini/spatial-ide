@@ -48,6 +48,18 @@ export function computeAuthoritativeViewportBbox(input: ViewportBboxInput): Auth
   };
 }
 
+/** The clicked pixel widened by `reachPx`, laid off the box the camera shows (ADR-010 rule 1: not deck's unprojected coordinate). Pixels run down, the CRS up. */
+export function computeAuthoritativePixelBbox(input: ViewportBboxInput, x: number, y: number, reachPx: number): AuthoritativeBbox {
+  const shown = computeAuthoritativeViewportBbox(input);
+  const p = Math.pow(2, -input.zoom);
+  return {
+    xmin: shown.xmin + (x - reachPx) * p,
+    ymin: shown.ymax - (y + 1 + reachPx) * p,
+    xmax: shown.xmin + (x + 1 + reachPx) * p,
+    ymax: shown.ymax - (y - reachPx) * p,
+  };
+}
+
 /** The view inputs the canvas last wrote -- everything `ViewportBboxInput` carries except the size. */
 export type ViewportCamera = Omit<ViewportBboxInput, "widthPx" | "heightPx">;
 

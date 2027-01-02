@@ -326,6 +326,7 @@ export interface CandidateArmSession {
   isFillComplete: () => boolean;
   /** The canvas's shown view changed without a query (the view-shown form, section 2.2): the status is judged again by that view. */
   viewShown: (bbox: AuthoritativeBbox) => void;
+  isPlaceWhole: (place: AuthoritativeBbox | null) => boolean;
 }
 
 /**
@@ -709,21 +710,36 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     return canvas !== null && canvas.isTileCompleteInCandidateSet(tileKey) && !tilesEndedShort.has(tileKey);
   }
 
+  /** Whether the first look held every row under the filter in force, and they are still on the map. */
+  function lookHoldsEveryRow(): boolean {
+    if (canvas === null || !lookDeliveredAll) return false;
+    return canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY) || (untiledRowsSeen === 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY));
+  }
+
   /** Whether `box`, by default the shown view, lies inside the cover of the last plan, or the first look held every row (the view-shown form, section 2.2). */
   function shownViewIsPlanned(box: AuthoritativeBbox | null = shownBox): boolean {
     if (canvas === null || box === null || plannedBox === null || manager.gridFrame === null) return true;
     if (coverContains(manager.gridFrame, manager.activeLevel, plannedBox, box)) return true;
-    if (!lookDeliveredAll) return false;
-    return canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY) ||
-      (untiledRowsSeen === 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY));
+    return lookHoldsEveryRow();
   }
 
-  /** Whether `box` is known to be whole: by `shownViewIsPlanned`, or because every tile of it is whole already. A list cut at the tile bound is not every tile of it. */
+  /** Whether `box` is known to be whole: by `shownViewIsPlanned`, or because every tile of it is whole already. A list cut at the tile bound is not every tile of it. True also for ground only planned, and with no frame: a click asks `isPlaceWhole`. */
   function isBoxWhole(box: AuthoritativeBbox): boolean {
     const frame = manager.gridFrame;
     if (frame === null || shownViewIsPlanned(box)) return true;
     const cover = tileCoverForBbox(frame, manager.activeLevel, box);
     return cover.kind === "complete" && cover.keys.every((key) => isTileWhole(tileKeyToString(key)));
+  }
+
+  /** Whether everything at `place` is known to be on the map, for a click that found nothing there; with `null` (no camera) only the first look can say so. Left, and not stopping "whole": a feature whose stored box
+   * does not enclose it (limitation 90); a click on a polygon's outline outside its fill, or on a line's casing beyond the reach, which are drawn and cannot be picked; and rows that could not be read (limitation 127). */
+  function isPlaceWhole(place: AuthoritativeBbox | null): boolean {
+    if (lookHoldsEveryRow()) return true;
+    const frame = manager.gridFrame;
+    if (place === null || frame === null) return false;
+    if (unplaced.kind !== "answered" || unplaced.more || unplacedRowLost()) return false;
+    const cover = tileCoverForBbox(frame, manager.activeLevel, place);
+    return cover.kind === "complete" && cover.keys.map(tileKeyToString).every((key) => isTileWhole(key) && !manager.isTileTracked(key));
   }
 
   /** Viewport-residency cut P4 (decisions 24(a)/(b)): recomputes the declared-partial-view status
@@ -2106,6 +2122,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
       }
     },
+    isPlaceWhole,
     viewShown: (bbox) => {
       if (stopped || sessionEnded) return;
       const before = shownViewIsPlanned();

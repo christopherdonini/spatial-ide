@@ -190,7 +190,7 @@ describe("UB7 (tap): Deck's onClick resolves the tap's own pixel and emits what 
   it("a tap at (5, 6) looks the candidate up at (5, 6) and emits the one result", () => {
     const calls: Calls = { picks: [], resolves: 0 };
     const emitted: ClickPick[] = [];
-    createTapHandler(depsFor({ batch, gpuOrdinal: 2 }, false, calls), (r) => emitted.push(r), canvas)({ srcEvent: { clientX: 5.9, clientY: 6.9 } });
+    createTapHandler(depsFor({ batch, gpuOrdinal: 2 }, false, calls), (r) => emitted.push(r), canvas, () => true)({ srcEvent: { clientX: 5.9, clientY: 6.9 } });
     expect(calls.picks).toEqual([[5, 6]]);
     expect(emitted).toHaveLength(1);
     expect(emitted[0].kind === "feature" && emitted[0].pick.id).toBe(20n);
@@ -203,8 +203,25 @@ describe("UB7 (tap): Deck's onClick resolves the tap's own pixel and emits what 
   it("a tap that carries no pixel runs no pick and emits nothing", () => {
     const calls: Calls = { picks: [], resolves: 0 };
     const emitted: ClickPick[] = [];
-    createTapHandler(depsFor({ batch, gpuOrdinal: 2 }, false, calls), (r) => emitted.push(r), canvas)({});
+    createTapHandler(depsFor({ batch, gpuOrdinal: 2 }, false, calls), (r) => emitted.push(r), canvas, () => true)({});
     expect(calls.picks).toEqual([]);
     expect(emitted).toEqual([]);
+  });
+
+  // `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, section 4.
+  // RECORDED MUTATION P-9, the new M-12: asked and replaced for every result.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- a feature and a refusal ask nothing: expected [ [ 5, 6 ], [ 5, 6 ] ] to deeply equal []. Put back.
+  it("only a pick that gave nothing asks whether the place is whole", () => {
+    const asked: [number, number][] = [];
+    const emitted: string[] = [];
+    const tapWith = (deps: ClickPickDeps, whole: boolean): void =>
+      createTapHandler(deps, (r) => emitted.push(r.kind), canvas, (x, y) => (asked.push([x, y]), whole))({ srcEvent: { clientX: 5, clientY: 6 } });
+    tapWith(depsFor({ batch, gpuOrdinal: 2 }, false), false);
+    tapWith(depsFor({ batch, gpuOrdinal: 2 }, true), false);
+    expect.soft(asked, "a feature and a refusal ask nothing").toEqual([]);
+    tapWith(depsFor(null, false), true);
+    tapWith(depsFor(null, false), false);
+    expect.soft(asked, "nothing asks at the tap's pixel").toEqual([[5, 6], [5, 6]]);
+    expect.soft(emitted).toEqual(["feature", "below-pick-resolution", "nothing", "nothing-not-loaded"]);
   });
 });

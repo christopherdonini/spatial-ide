@@ -33,6 +33,7 @@ import type { InspectedFeature, InspectedPick } from "../workspace/workspaceStat
  * Labels: Feature, Pin, Zoom to selection and Clear selection are the human's (Amendment 1 A11), as are the words
  * `Selected, ignoring filter` (the plan's section 3 label; only that count is shown, A9). The two refusals' texts are
  * HoverReadoutView's own constants. Every string here still marked `[P6 placeholder]` is a P6 placeholder; the twelve unmarked under ADV-2026-12-06-10 item 1 are read as the human's yes to each as it stands (ADV-2026-12-06-06 item 3).
+ * The unmarked line for `nothing-not-loaded` is not one of the twelve: its words are the advisor's (ADV-2027-01-01-98 item 1), not the human's, and the human's yes to the change is asked before the merge.
  *
  * `NO_COLUMN_PROJECTED_TEXT`, `NOT_HELD_TEXT`, the line `unprojectedLine` builds and `ENDED_BECAUSE`'s coverage-lost reason: the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4).
  */
@@ -46,6 +47,7 @@ export type LastClick =
   /** A click on a feature. `keptPinned` is the pinned feature a Navigate click left inspected (Amendment 1 A5). */
   | { readonly kind: "feature"; readonly pick: InspectedPick; readonly keptPinned: InspectedPick | null }
   | { readonly kind: "nothing" }
+  | { readonly kind: "nothing-not-loaded" }
   | { readonly kind: "below-pick-resolution" }
   | { readonly kind: "session-ended"; readonly reason: SessionEndReason };
 
@@ -114,6 +116,8 @@ function lastClickLine(click: LastClick): JSX.Element {
       );
     case "nothing":
       return <p className="feature-last-click">Last click: no feature there.</p>;
+    case "nothing-not-loaded":
+      return <p className="feature-last-click">Last click: no drawn feature was found there. The map may not have shown everything at that place.</p>;
     case "below-pick-resolution":
       return <p className="feature-last-click feature-last-click-below-resolution">{HOVER_BELOW_RESOLUTION_TEXT}</p>;
     case "session-ended":

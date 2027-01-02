@@ -307,7 +307,7 @@ describe("the tap (UB7's wiring, OPEN-1 (A))", () => {
   //   AssertionError: expected [] to deeply equal [ [ { kind: 'nothing' } ] ]. Reverted after observing.
   it("a tap on nothing emits nothing-kind, and a tap without a pixel emits no result", () => {
     const onClickPick = vi.fn();
-    const { push } = mount({ onClickPick });
+    const { push } = mount({ onClickPick, isPlaceWhole: () => true });
     push();
     theDeck().pickReturn = null;
     theDeck().props.onClick({}, { type: "click", srcEvent: { clientX: 1, clientY: 2 } });
@@ -329,6 +329,68 @@ describe("the tap (UB7's wiring, OPEN-1 (A))", () => {
     theDeck().props.onClick({}, { type: "click", srcEvent: { clientX: 3, clientY: 4 } });
     expect(theDeck().pickCalls.at(-1)).toMatchObject({ x: 3, y: 4 });
     expect(theDeck().pickCalls.at(-1)?.radius).toBeGreaterThan(0);
+  });
+});
+
+// `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, section 4.
+describe("a tap on nothing asks whether the place is whole", () => {
+  const tapAt = (x: number, y: number): void => act(() => void theDeck().props.onClick({}, { type: "click", srcEvent: { clientX: x, clientY: y } }));
+
+  // RECORDED MUTATION M-13, no widening; M-14, y laid off the bottom edge.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- M-13 at the line and the point file, not the polygon; M-14 at all three: expected the box to deeply equal. Put back.
+  it("a tap on nothing asks about the tapped pixel's box, widened for a line or a point symbol", () => {
+    const style = { ...DEFAULT_STYLE_STATE, outlineWidth: 4 };
+    for (const [geometryEncoding, reach] of [[ENCODING_POLYGON, 0], ["geoarrow.linestring", 5], ["geoarrow.point", 6]] as const) {
+      act(() => root.unmount());
+      root = createRoot(container);
+      decks.length = 0;
+      const isPlaceWhole = vi.fn<(place: unknown) => boolean>(() => true);
+      const { ref } = mount({ onClickPick: vi.fn(), isPlaceWhole, geometryEncoding, style });
+      act(() => ref.current!.fitToBbox!({ xmin: 2_600_000, ymin: 1_200_000, xmax: 2_600_100, ymax: 1_200_100 }));
+      const shown = ref.current!.shownViewportBbox!()!;
+      const p = (shown.xmax - shown.xmin) / size.w;
+      tapAt(12, 34);
+      const place = (isPlaceWhole.mock.calls[0]?.[0] ?? {}) as Record<string, number>;
+      const expected = [shown.xmin + (12 - reach) * p, shown.ymax - (35 + reach) * p, shown.xmin + (13 + reach) * p, shown.ymax - (34 - reach) * p];
+      expect.soft([place.xmin, place.ymin, place.xmax, place.ymax], geometryEncoding).toEqual(expected.map((v) => expect.closeTo(v, 6)));
+    }
+  });
+
+  // RECORDED MUTATION P-1, the mark never set; then, alone, the mark never taken back.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- before the frame: 'nothing' emitted; once drawn: 'nothing-not-loaded' emitted. Put back.
+  it("a tap on nothing while rows that arrived are not drawn yet is not known to be whole, and is once they are", async () => {
+    __resetResidencyArmForTests();
+    setResidencyArm("candidate");
+    const onClickPick = vi.fn();
+    const { ref } = mount({ onClickPick, isPlaceWhole: () => true });
+    const push = (seq: number, id: bigint): void => act(() => void ref.current!.pushTileBatch(INITIAL_TILE_KEY, "sh_a", seq, attributeBatchIpc([id], []).ipc, null));
+    push(0, 10n); // this batch fits the map, which draws it at once
+    push(1, 20n); // this one waits for the next frame
+    tapAt(1, 2);
+    expect.soft(onClickPick.mock.calls.at(-1), "before the frame").toEqual([{ kind: "nothing-not-loaded" }]);
+    await frames(2);
+    tapAt(1, 2);
+    expect.soft(onClickPick.mock.calls.at(-1), "once drawn").toEqual([{ kind: "nothing" }]);
+  });
+
+  // RECORDED MUTATION P-2, answer false with no camera.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- expected [] to deeply equal [ [ null ] ]. Put back.
+  it("a tap on nothing with no camera asks with no place", () => {
+    const isPlaceWhole = vi.fn(() => true);
+    const { ref } = mount({ onClickPick: vi.fn(), isPlaceWhole });
+    expect(ref.current!.shownViewportBbox!(), "setup: no camera").toBeNull();
+    tapAt(1, 2);
+    expect(isPlaceWhole.mock.calls).toEqual([[null]]);
+  });
+
+  // RECORDED MUTATION P-4, an absent isPlaceWhole means true.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- 'nothing' emitted where 'nothing-not-loaded' was due. Put back.
+  it("a tap on nothing in a canvas given no isPlaceWhole is not known to be whole", () => {
+    const onClickPick = vi.fn();
+    const { push } = mount({ onClickPick });
+    push();
+    tapAt(1, 2);
+    expect(onClickPick.mock.calls).toEqual([[{ kind: "nothing-not-loaded" }]]);
   });
 });
 

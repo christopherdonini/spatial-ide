@@ -636,6 +636,15 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   // RECORDED MUTATION for "RB14": in `handleClickPick` (App.tsx) click the Feature tab after an inspection (`document.getElementById("inspector-tab-feature")?.click()`). Expected failure: the Layer tab is no longer active.
   // OBSERVED AT f51b96a9cafbaf57b5f562edb8a0d64b51d9a604: FAILED -- "RB14: a Navigate click leaves the Layer tab active and a closed Inspector closed": AssertionError: the Layer tab stays active: expected 'false' to be
   // 'true'. Reverted after observing.
+  // `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, section 4.
+  // RECORDED MUTATION M-15, App takes no session to mean whole.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- with no place: expected true to be false. Put back.
+  it("empty click, the arm with no candidate session: no place is known to be whole", async () => {
+    await open("C:/data/a.parquet");
+    expect(props().isPlaceWhole!(null), "with no place").toBe(false);
+    expect(props().isPlaceWhole!(box(0, 0, 1, 1)), "with a place").toBe(false);
+  });
+
   it("RB14: a Navigate click leaves the Layer tab active and a closed Inspector closed", async () => {
     await open("C:/data/a.parquet");
     await clickFeature(1n);
