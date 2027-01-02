@@ -209,6 +209,8 @@ describe("UB7 (tap): Deck's onClick resolves the tap's own pixel and emits what 
   });
 
   // `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, section 4.
+  // RECORDED MUTATION P-9, the new M-12: asked and replaced for every result.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- a feature and a refusal ask nothing: expected [ [ 5, 6 ], [ 5, 6 ] ] to deeply equal []. Put back.
   it("only a pick that gave nothing asks whether the place is whole", () => {
     const asked: [number, number][] = [];
     const emitted: string[] = [];

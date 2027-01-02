@@ -114,10 +114,7 @@ vi.mock("./canvas/WorkingCanvas", async (importOriginal) => {
 });
 
 // The first look's row limit, lowered for this file (a getter, since a mock holds for the whole file).
-vi.mock("./canvas/tileGridConstants", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./canvas/tileGridConstants")>();
-  return { ...actual, get UNTILED_FIRST_LOOK_ROW_LIMIT(): number { return lookLimit.value; } };
-});
+vi.mock("./canvas/tileGridConstants", async (importOriginal) => ({ ...(await importOriginal<typeof import("./canvas/tileGridConstants")>()), get UNTILED_FIRST_LOOK_ROW_LIMIT(): number { return lookLimit.value; } }));
 
 import App from "./App";
 import { ENCODING_POLYGON, EXPECTED_FRAME } from "./canvas/decodeBatch";
@@ -403,8 +400,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       expect.soft(rows() - before, `${where}: the rows recorded`).toBe(line === OLD && held !== null ? 1 : 0);
     }
     /** An open up to its first look's batch, which fits the map. */
-    async function lookRunning(): Promise<string> {
-      await open("C:/data/a.parquet");
+    async function lookRunning(path = "C:/data/a.parquet"): Promise<string> {
+      await open(path);
       const look = lookHandle();
       deliverLook(look);
       return look;
@@ -440,12 +437,16 @@ describe("App: the status line reads the view shown, through the real App, canva
     const batchTo = (stream: string): void => act(() => mocks.sinks.get(stream)!.onBatch(lookIpc([3n, 4n]), true));
     const endTile = (stream: string, terminal = COMPLETED): void => void (ended.add(stream), act(() => mocks.sinks.get(stream)!.onTerminal(terminal)));
 
+    // RECORDED MUTATION M-1, the unplaced rows must NOT be answered (isPlaceWhole).
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- whole ground: the new line where 'no feature there' was due, the feature kept, no row. Put back.
     it("empty click, whole ground: it says no feature there, clears the inspected feature and records a row", async () => {
       await settledOpen();
       inspect();
       emptyClick(CENTRE, OLD, "whole ground");
     }, 120000);
 
+    // RECORDED MUTATION M-2, isTileTracked not asked.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- its stream open: the line: 'no feature there' where the new line was due, the feature cleared, one row. Put back.
     it("empty click, tile stream still open: the tile reads complete from its first batch and the place is still not whole", async () => {
       await pannedAfterSettle();
       batchTo(await tileAt(CENTRE));
@@ -453,6 +454,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       emptyClick(CENTRE, NEW, "its stream open");
     }, 120000);
 
+    // RECORDED MUTATION M-3, a tile need not be on the map; M-4, clickEffect treats the new kind as nothing; M-5, the new line reads as the old.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- ground not asked for: M-3 all three; M-4 the feature and the rows, not the line; M-5 the line alone. Put back.
     it("empty click, ground panned to and not asked for: the inspected feature stays and no row is recorded", async () => {
       await settledOpen();
       inspect();
@@ -462,6 +465,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       expect(tileRequests(), "setup: the wait has not ended").toBe(asked);
     }, 120000);
 
+    // RECORDED MUTATION M-6, the canvas's isTileCompleteInCandidateSet in place of isTileWhole.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- ended short: the line: 'no feature there' where the new line was due, the feature cleared, one row. Put back.
     it("empty click, tile stream ended short after a batch: the place is not whole", async () => {
       await pannedAfterSettle();
       const tile = await tileAt(CENTRE);
@@ -471,6 +476,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       emptyClick(CENTRE, NEW, "ended short");
     }, 120000);
 
+    // RECORDED MUTATION M-7, no tile at all may be tracked (manager.trackedTileCount === 0).
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- the tile that is in: the new line where 'no feature there' was due, the feature kept, no row. Put back.
     it("empty click, one tile in and its neighbour open: only the tile that is in answers no feature there", async () => {
       await pannedAfterSettle();
       const beside: Pixel = [260, 150];
@@ -485,6 +492,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       emptyClick(beside, NEW, "its open neighbour");
     }, 120000);
 
+    // RECORDED MUTATION M-8, the unplaced rows not waited for.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- those rows not asked yet: the line: 'no feature there' where the new line was due, the feature cleared, one row. Put back.
     it("empty click, tile in before the rows no view can place were asked: the place is not whole", async () => {
       endLook(await lookRunning());
       inspect();
@@ -497,6 +506,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       emptyClick(CENTRE, NEW, "those rows not asked yet");
     }, 120000);
 
+    // RECORDED MUTATION M-9, no frame means whole; M-10, the first look not asked.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- M-9, while the look runs: 'no feature there'; M-10, once it has ended: the new line. Put back.
     it("empty click, first look: not whole while it runs, whole once it has ended with every row", async () => {
       lookLimit.value = 10;
       const look = await lookRunning();
@@ -508,6 +519,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       emptyClick(CENTRE, OLD, "once it has ended");
     }, 120000);
 
+    // RECORDED MUTATION M-11, reissueUnrestricted keeps lookDeliveredAll.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- the filter's data not in yet: the line: 'no feature there' where the new line was due, the feature cleared, one row. Put back.
     it("empty click, a filter's data being replaced: a first look that held every row no longer counts", async () => {
       lookLimit.value = 10;
       await settledOpen();
@@ -518,6 +531,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       emptyClick(CENTRE, NEW, "the filter's data not in yet");
     }, 120000);
 
+    // RECORDED MUTATION M-12, createTapHandler asks for every result and replaces each where not whole.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- the line names it: the new line; nothing inspected, no row. Put back.
     it("click on a feature while the view is filling: it is inspected and the line names it", async () => {
       endLook(await lookRunning());
       await flush();
@@ -529,6 +544,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       expect.soft(rows() - before, "one row").toBe(1);
     }, 120000);
 
+    // RECORDED MUTATION P-3, the session answers false for a null place.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- no rows: the new line where 'no feature there' was due. Put back.
     it("empty click, a file with no rows and no camera: it says no feature there", async () => {
       lookLimit.value = 10;
       await open("C:/data/a.parquet");
@@ -538,6 +555,8 @@ describe("App: the status line reads the view shown, through the real App, canva
       emptyClick(CENTRE, OLD, "no rows");
     }, 120000);
 
+    // RECORDED MUTATION P-6, M-6 again.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- stopped by Cancel: the line: 'no feature there' where the new line was due, the feature cleared, one row. Put back.
     it("empty click, a tile stopped by Cancel after a batch: the place is not whole", async () => {
       await pannedAfterSettle();
       batchTo(await tileAt(CENTRE));
@@ -548,14 +567,13 @@ describe("App: the status line reads the view shown, through the real App, canva
       emptyClick(CENTRE, NEW, "stopped by Cancel");
     }, 120000);
 
+    // RECORDED MUTATION P-8, App does not compare the canvas's dataset.
+    // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- the earlier canvas is not: expected true to be false. Put back.
     it("a canvas of an earlier dataset gets no answer from the session of the next", async () => {
       lookLimit.value = 10;
       await settledOpen();
       const earlier = mocks.canvas.props!.isPlaceWhole!;
-      await open("C:/data/b.parquet");
-      const look = lookHandle();
-      deliverLook(look);
-      endLook(look);
+      endLook(await lookRunning("C:/data/b.parquet"));
       await endTiles();
       expect(mocks.canvas.props!.isPlaceWhole!(null), "setup: the next canvas is told whole").toBe(true);
       expect(earlier(null), "the earlier canvas is not").toBe(false);

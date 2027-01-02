@@ -336,6 +336,8 @@ describe("the tap (UB7's wiring, OPEN-1 (A))", () => {
 describe("a tap on nothing asks whether the place is whole", () => {
   const tapAt = (x: number, y: number): void => act(() => void theDeck().props.onClick({}, { type: "click", srcEvent: { clientX: x, clientY: y } }));
 
+  // RECORDED MUTATION M-13, no widening; M-14, y laid off the bottom edge.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- M-13 at the line and the point file, not the polygon; M-14 at all three: expected the box to deeply equal. Put back.
   it("a tap on nothing asks about the tapped pixel's box, widened for a line or a point symbol", () => {
     const style = { ...DEFAULT_STYLE_STATE, outlineWidth: 4 };
     for (const [geometryEncoding, reach] of [[ENCODING_POLYGON, 0], ["geoarrow.linestring", 5], ["geoarrow.point", 6]] as const) {
@@ -354,6 +356,8 @@ describe("a tap on nothing asks whether the place is whole", () => {
     }
   });
 
+  // RECORDED MUTATION P-1, the mark never set; then, alone, the mark never taken back.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- before the frame: 'nothing' emitted; once drawn: 'nothing-not-loaded' emitted. Put back.
   it("a tap on nothing while rows that arrived are not drawn yet is not known to be whole, and is once they are", async () => {
     __resetResidencyArmForTests();
     setResidencyArm("candidate");
@@ -369,6 +373,8 @@ describe("a tap on nothing asks whether the place is whole", () => {
     expect.soft(onClickPick.mock.calls.at(-1), "once drawn").toEqual([{ kind: "nothing" }]);
   });
 
+  // RECORDED MUTATION P-2, answer false with no camera.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- expected [] to deeply equal [ [ null ] ]. Put back.
   it("a tap on nothing with no camera asks with no place", () => {
     const isPlaceWhole = vi.fn(() => true);
     const { ref } = mount({ onClickPick: vi.fn(), isPlaceWhole });
@@ -377,6 +383,8 @@ describe("a tap on nothing asks whether the place is whole", () => {
     expect(isPlaceWhole.mock.calls).toEqual([[null]]);
   });
 
+  // RECORDED MUTATION P-4, an absent isPlaceWhole means true.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- 'nothing' emitted where 'nothing-not-loaded' was due. Put back.
   it("a tap on nothing in a canvas given no isPlaceWhole is not known to be whole", () => {
     const onClickPick = vi.fn();
     const { push } = mount({ onClickPick });

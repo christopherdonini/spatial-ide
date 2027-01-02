@@ -1070,6 +1070,8 @@ describe("whether a click's place is whole", () => {
     return (): number[] => (given ? [] : ((given = true), ids));
   };
 
+  // RECORDED MUTATION P-5, each alone: cut-by-budget passes; failed passes; more not asked; unplacedRowLost not asked.
+  // OBSERVED AT 15a5f3117b9430918b86890d1d401a8edbcf15e4: FAILED -- expected true to be false, at its own line: cut at the render budget; failed; more than their limit; a row lost. Put back.
   it("a place is not whole while the unplaced rows are cut, failed, over their limit or lost", async () => {
     lookLimit.lowered = 2; // the look reaches its limit, so only the tiles and the unplaced rows can answer
     cap.vertices = 40;
@@ -1079,7 +1081,6 @@ describe("whether a click's place is whole", () => {
     await settle();
     expect(cut.words(), "setup: cut at the render budget").toMatch(OVER_BUDGET);
     expect.soft(isWhole(cut, wholeTile(cut)), "cut at the render budget").toBe(false);
-
     cap.vertices = null;
     const afterEnd = async (terminal: Terminal): Promise<boolean> => {
       const rig = await freshRig();
@@ -1090,7 +1091,6 @@ describe("whether a click's place is whole", () => {
     };
     expect.soft(await afterEnd(coded(2, "engine.wkb: a point cut short")), "failed").toBe(false);
     expect.soft(await afterEnd(countedEnd(0n, true)), "more than their limit").toBe(false);
-
     cap.vertices = 20;
     const lost = await freshRig();
     await lost.open({ look: [9, 1] });
@@ -1110,6 +1110,8 @@ describe("whether a click's place is whole", () => {
     expect.soft(isWhole(lost, lost.tiles.get(empty)!), "a row lost").toBe(false);
   });
 
+  // RECORDED MUTATION P-10, each alone: (i) only tilesEndedShort, not the canvas; (ii) on the map, not complete; (iii) unavailable passes; (iv) no limit at lookDeliveredAll and markTileComplete.
+  // OBSERVED AT 640d944d369ae51389d1f57e7d80823505c5af54: FAILED -- expected true to be false: (i) at no entry, marked partial and at its limit; (ii) at marked partial; (iii) at unavailable; (iv) at its limit. Put back.
   it("a place is not whole over a tile not on the map or marked partial, with the unplaced rows unavailable, or after a first look at its limit", async () => {
     const OFF = "0:200"; // a tile that no plan asks for
     /** The look fails after a batch, so it never counts; a move plans tiles, they end, and the unplaced rows are asked for. */
