@@ -31,7 +31,7 @@ import { emitMetricsLine } from "../diagnostics/stallTrace";
 import { isInstrumentedBuild } from "../isInstrumentedBuild";
 import type { StyleState } from "../style/document";
 import { parseStyleState } from "../style/document";
-import { batchForLayerId, buildLayers, toResolvedDrawParams } from "./buildLayers";
+import { batchForLayerId, buildLayers, LINE_WIDTH_PX, POINT_RADIUS_PX, toResolvedDrawParams } from "./buildLayers";
 import type { ResolvedDrawParams } from "./buildLayers";
 import { createTapHandler } from "./clickPick";
 import type { ClickPick } from "./clickPick";
@@ -81,7 +81,7 @@ import type { TileGridFrame, TileKey, TileKeyMembership } from "./tileGrid";
 import { INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY } from "./tileGridConstants";
 import type { TileGridLevel } from "./tileGridConstants";
 import { planTileEviction, TileResidentSet } from "./tileResidentSet";
-import { AuthoritativeBbox, computeAuthoritativeViewportBbox, viewportAfterResize } from "./viewportBbox";
+import { AuthoritativeBbox, computeAuthoritativePixelBbox, computeAuthoritativeViewportBbox, viewportAfterResize } from "./viewportBbox";
 import type { ViewportCamera } from "./viewportBbox";
 
 /**
@@ -622,8 +622,10 @@ export interface WorkingCanvasProps {
   // mirrored via a ref, as every prop here is.
   /** Which tool is active. It fixes only the cursor (`cursorForPointerState`); a tap resolves the same pick in both tools. */
   tool?: CanvasTool;
-  /** A tap's result: the feature under it with its authoritative bounds, the refusal below pick resolution, or nothing. */
+  /** A tap's result: the feature under it with its authoritative bounds, the refusal below pick resolution, nothing, or nothing where the place is not known to be whole. */
   onClickPick?: (result: ClickPick) => void;
+  /** Whether everything at the box a click looks at (`null` with no camera) is known to be on the map; absent means not known. */
+  isPlaceWhole?: (place: AuthoritativeBbox | null) => boolean;
   /** The selected ids and the inspected id, drawn as non-pickable outlines after the data layers (`buildHighlightLayers`). */
   highlight?: Highlight;
   /** The highlighted ids that are resident, emitted only when that set changes (`createDrawnEmitter`). */
@@ -918,7 +920,7 @@ export function createHoverRepickScheduler(deps: HoverRepickDeps): HoverRepickSc
 }
 
 const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(function WorkingCanvas(
-  { dataset, geometryColumn, geometryEncoding, projection, crsUnit, onHover, onCanvasRefusal, onResidentCeilingExceeded, onViewportChanged, onViewportWithinLastQuery, style, tool = "navigate", onClickPick, highlight = NO_HIGHLIGHT, onSelectionDrawnChange, onViewShown, onAttributesNotHeld },
+  { dataset, geometryColumn, geometryEncoding, projection, crsUnit, onHover, onCanvasRefusal, onResidentCeilingExceeded, onViewportChanged, onViewportWithinLastQuery, style, tool = "navigate", onClickPick, isPlaceWhole, highlight = NO_HIGHLIGHT, onSelectionDrawnChange, onViewShown, onAttributesNotHeld },
   ref
 ) {
   const canvasElRef = useRef<HTMLCanvasElement | null>(null);
@@ -1115,6 +1117,11 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   toolRef.current = tool;
   const onClickPickRef = useRef(onClickPick);
   onClickPickRef.current = onClickPick;
+  const isPlaceWholeRef = useRef(isPlaceWhole);
+  isPlaceWholeRef.current = isPlaceWhole;
+  /** Set while rows that `pushTileBatch` took in wait for their drawing: no place is then known to be whole. Two gaps stay: deck updates its layers in its own frame after `render()`, and a batch let go can stay on
+   * the screen until the next drawing. A click in either gives the "no drawn feature" line and keeps the inspected feature. */
+  const undrawnRowsRef = useRef(false);
   const highlightRef = useRef(highlight);
   highlightRef.current = highlight;
   const onSelectionDrawnChangeRef = useRef(onSelectionDrawnChange);
@@ -1423,6 +1430,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       const highlightResult = buildHighlightLayers(batches, frameRef.current, highlightRef.current, geometryKindRef.current);
       drawn = highlightResult.drawn;
       deck.setProps({ layers: [...layers, ...highlightResult.layers] });
+      undrawnRowsRef.current = false;
       // Vertex count actually handed to `getPolygon` this render, not a re-derivation from deck.gl's
       // own internal layer state -- the same total `buildLayers` fed the GPU from, computed once by
       // `decodeBatch` and carried on each `ResidentBatch` rather than re-walked here.
@@ -1879,6 +1887,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // rendered this same call synchronously -- no double render on the one-shot first-geometry
         // batch.
         if (!renderedByAutoFit && shouldScheduleTileRender(outcome)) {
+          undrawnRowsRef.current = true;
           coalescedRenderRef.current.schedule();
         }
         return {
@@ -2151,7 +2160,16 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         resolveCandidate: (candidate) => resolvePick(candidate.batch, candidate.gpuOrdinal),
       },
       (result) => onClickPickRef.current?.(result),
-      canvas
+      canvas,
+      (x, y) => {
+        if (undrawnRowsRef.current) return false;
+        const camera = cameraRef.current;
+        const [widthPx, heightPx, kind] = [canvas.clientWidth, canvas.clientHeight, geometryKindRef.current];
+        // As far as the pick and the symbol reach: a line's tolerance and half its width; a point's radius and half its stroke; a polygon's fill alone is picked.
+        const reachPx = (pickingRadiusFor(kind) ?? 0) + (kind === "line" ? LINE_WIDTH_PX / 2 : kind === "point" ? POINT_RADIUS_PX + drawParamsRef.current.outlineWidth / 2 : 0);
+        const place = camera === null || widthPx <= 0 || heightPx <= 0 ? null : computeAuthoritativePixelBbox({ ...camera, widthPx, heightPx }, x, y, reachPx);
+        return isPlaceWholeRef.current?.(place) ?? false;
+      }
     );
     // The canvas's end (read on @deck.gl/core 9.3.9, @luma.gl/core and @luma.gl/webgl 9.3.6). `finalize` leaves the library's context watching its
     // canvas: the page's listener on the pixel ratio then holds the context, its device and the canvas. `destroy` on the context ends that. It

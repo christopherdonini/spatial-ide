@@ -334,7 +334,7 @@ describe("the tap (UB7's wiring, OPEN-1 (A))", () => {
 
 // `governance/forms/frontends/A-CLICK-THAT-FINDS-NOTHING-WHILE-THE-VIEW-FILLS-FULL-PREREGISTRATION.md`, section 4.
 describe("a tap on nothing asks whether the place is whole", () => {
-  const tapAt = (x: number, y: number): void => act(() => theDeck().props.onClick({}, { type: "click", srcEvent: { clientX: x, clientY: y } }));
+  const tapAt = (x: number, y: number): void => act(() => void theDeck().props.onClick({}, { type: "click", srcEvent: { clientX: x, clientY: y } }));
 
   it("a tap on nothing asks about the tapped pixel's box, widened for a line or a point symbol", () => {
     const style = { ...DEFAULT_STYLE_STATE, outlineWidth: 4 };

@@ -19,6 +19,7 @@ import type { AuthoritativeBbox } from "./viewportBbox";
  * current framebuffer, the way the settle re-pick does, through the same `pickCandidateAt` (deck's `pickObject`, then
  * the batch the picked layer was built from). Its steps are the settle re-pick's, in `onHover`'s order: no candidate is
  * `nothing`; then the threshold, which refuses by name; only above it are the pick and the row's bounds computed.
+ * A tap's `nothing` says that the place is known to be whole: where it is not, the tap gives `nothing-not-loaded`.
  */
 export interface ClickPickDeps {
   /** deck's `pickObject` at a pixel, then `batchForLayerId`: the candidate batch and the GPU ordinal, or `null`. */
@@ -35,7 +36,8 @@ export interface ClickPickDeps {
 export type ClickPick =
   | { kind: "feature"; pick: PickResult; bounds: AuthoritativeBbox; row: AttributeRow | "not-held" | null; filter: Filter | null }
   | { kind: "below-pick-resolution" }
-  | { kind: "nothing" };
+  | { kind: "nothing" }
+  | { kind: "nothing-not-loaded" };
 
 /** The box over every ring vertex of every part of one row, or `null` when the row has none. */
 function boundsOfRow(batch: ResidentBatch, row: number): AuthoritativeBbox | null {
@@ -72,10 +74,11 @@ export function tapPixel(src: { clientX: number; clientY: number }, canvas: Pixe
 
 /** `Deck`'s `onClick` as one function: pick afresh at the tap's own pixel and emit what it resolves to. A tap that carries no
  * pixel emits nothing, since a pixel invented for it would be a pick nobody made (ADR-010 rule 1). */
-export function createTapHandler(deps: ClickPickDeps, emit: (result: ClickPick) => void, canvas: PixelBox): (tap: Tap) => void {
+export function createTapHandler(deps: ClickPickDeps, emit: (result: ClickPick) => void, canvas: PixelBox, isPlaceWholeAt: (x: number, y: number) => boolean): (tap: Tap) => void {
   return (tap) => {
     if (tap.srcEvent === undefined) return;
     const pos = tapPixel(tap.srcEvent, canvas);
-    emit(resolveClickPick(deps, pos.x, pos.y));
+    const result = resolveClickPick(deps, pos.x, pos.y);
+    emit(result.kind === "nothing" && !isPlaceWholeAt(pos.x, pos.y) ? { kind: "nothing-not-loaded" } : result);
   };
 }
