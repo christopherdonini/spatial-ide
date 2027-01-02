@@ -13,6 +13,10 @@ import { act, forwardRef, useImperativeHandle } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// Four times the runner's own limit: beside a compile that keeps every processor busy, these tests were cut off at 5 seconds with no assertion failed
+// (state/consults/2027-01-02-the-test-of-the-not-applied-line-timed-on-a-quiet-machine-custodian-run.md, its second part).
+vi.setConfig({ testTimeout: 20_000 });
+
 type Reply = () => Promise<import("./skp/types").OpenProjectResponse>;
 type Filter = import("./skp/types").Filter;
 /** One request a stand-in received, in order: the filter object it carried, and the settle handles the test holds. */
