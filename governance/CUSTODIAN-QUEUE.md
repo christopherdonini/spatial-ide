@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `aaabe30400af3f62446a759d9dd6091705f3504f5983caa869c422a33a3a6eb8`) at `2027-01-02T01:36:43.795Z`.
+Generated from `PLAN.yaml` (sha256 `b79d711263cdb59d947f2b04e3e2907612ce10beb237cd758fb7c51d6a3bea1e`) at `2027-01-02T02:19:40.249Z`.
 
 ## 1. Next
 
@@ -156,7 +156,6 @@ Generated from `PLAN.yaml` (sha256 `aaabe30400af3f62446a759d9dd6091705f3504f5983
 - **the-same-colour-by-applied-again-after-an-open-over-a-changed-file-records-no-step** — The same Colour by applied again after an open over a changed file records no step, so the line stays (phase `prototype`) — never queued until placed
 - **the-reopen-suite-shows-one-resource-that-is-not-found** — The console of the reopen suite shows one resource that is not found (phase `prototype`) — never queued until placed
 - **known-limitations-the-button-for-a-changed-file-can-be-out-of-sight** — The list of limitations names the button for a changed file that can be out of sight (phase `prototype`) — never queued until placed
-- **known-limitations-item-136-the-buttons-of-a-question-can-move-under-the-pointer** — KNOWN-LIMITATIONS.md: item 136 says that the buttons of a question can move under a resting pointer (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed

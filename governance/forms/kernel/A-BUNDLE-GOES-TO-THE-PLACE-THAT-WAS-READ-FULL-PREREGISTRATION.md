@@ -263,3 +263,15 @@ Empty.
 **9. Holds.** Each hold of this piece was asked for through the machine's script and given back. The floor held at every reading.
 
 docs/09: changes what a grant and an audit record stand for, as wide as the approved ADV-2027-01-01-68 and no wider; no word of the document. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
+
+### Amendment 3, 2027-01-02 (post-result, references only): main taken in once more, pull request 567 at b172af91748e860f59270e258c7a69bf4269b575
+
+*Class 1, post-result. It opens no gate route.* No sentence above is edited. Amendment 2 speaks of 2e2bea139; this one takes the place of its first line and of its item 6 for the head that goes to the merge.
+
+**1. Why.** Pull request 569 was merged first, at 7c454ac6e, and changes another line of `KNOWN-LIMITATIONS.md`. By ADV-2026-12-12-25 item 8 the branch took main in, in one merge commit, b172af917. Git joined it by itself. The piece's own difference from main is the same as before: 605 lines added and 36 removed in twelve files.
+
+**2. The read.** The reviewer's narrow read at b172af917: PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-02-a-link-that-changes-and-the-place-of-a-bundle-main-taken-in-after-569-narrow-read-reviewer.md`). Its one pair, for the source comment of limitation 135, goes in with the next light batch by ADV-2027-01-02-18 item 5. Its finding 3 adds one thing to item 5 of Amendment 2: a comment line in `kernel/tests/permission_boundary.rs` changed too. Gates without a pass in all: one, as in Amendment 2.
+
+**3. Checks at b172af917,** the head read from each job: fourteen rows, all passed: every commit is signed off 164847098218, no profile path in the range 164847098314, ported-notices 164847097755 and 164847085088, cfg boundary 164847098308 and 164847085177, the format of the Rust code 164847098364, the plan's checks 164847098208 and 164847085481, the shell's checks 164847098580, the build of the installer 164847098788, the tests of the workspace on Windows 164847098698, on Ubuntu 164847098535, on macOS 164847098775.
+
+**4. Holds:** none for this step. Nothing was built on the laptop for it.

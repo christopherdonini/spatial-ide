@@ -271,3 +271,25 @@ It now holds in its place:
 - The change goes in by one commit of words on the branch, with no second read. The four comparisons of section 8 run once more, T1 and T2 against pair 3 as it now stands.
 - The ceiling of section 9 holds: two files, eleven lines by git's count, as before, since the sentence stands within its line.
 - The moved line cites that the worker lists are not whole. The reviewer names two more, both stale before this piece: one in the comment on the wire code in `impl PublishError` (`kernel/src/publish/error.rs`), which goes to the next light batch, and one in section 8 of the protocol's text, which stays, as an earlier form left it there on purpose.
+
+### Amendment 2, 2027-01-02 (post-result, closing): pull request 570 at d504d488a75a97a91466a00594531c4f41358d3c
+
+*Class 1, written after the results.* No sentence above is edited.
+
+**1. Size.** Eleven lines added and none removed in two files, by `git diff --numstat` against 7408404e4: `protocol/skp/SKP-V0.md` 10, `protocol/skp/src/v0/handles.rs` 1. The ceiling is two files and 16 lines. No line of code.
+
+**2. The gates.** Both form gates and both build gates passed, the build gates with notes and nothing blocking; Amendment 1 names their reports. No gate of this piece ended without a pass. Neither build gate finds the exception wider than the human's message.
+
+**3. After the gated head 9696418de** stands one commit, d504d488a: the one sentence that Amendment 1 gives, entered by a script from that amendment. Nobody reads it again, by ADV-2027-01-02-10 item 2. The four comparisons of section 8 ran once more at d504d488a, T1 and T2 against pair 3 as amended: all four green, each of the four faults red, and a copy without the sentence red (`state/consults/gates/2027-01-02-the-protocol-text-lets-the-session-log-keep-two-kinds-of-handles-build-worker-report-2.md`).
+
+**4. Checks at d504d488a:** fifteen of fifteen rows ended with success, the head of each read from the job itself: every commit is signed off 164845629835, no profile path in the range 164845628889, ported-notices 164845628496 and 164845617203, cfg boundary 164845628928, the format of the Rust code 164845628796, the plan's checks 164845628766, the shell's checks 164845629027, the build of the installer 164845629345, the tests of the workspace on Windows 164845629400 and 164845617224, on Ubuntu 164845629132 and 164845617431, on macOS 164845629253 and 164845617472.
+
+**5. Stops.** None was met. The line cites into `protocol/skp/SKP-V0.md` that this piece moves are listed in the worker's first report and, two more, in Amendment 1. They are reported and not edited.
+
+**6. Carried on,** each on the plan: the line on standard error and the page's own console; the refused lines of the session log, the other lines and the address lines; one cite in `kernel/src/publish/error.rs`.
+
+**7. The holds of this piece:** none. Nothing was built on the laptop and the app was not started.
+
+**8. Not shown.** That no error's text can ever carry a cancel key: section 4 names two ways, neither reached in ordinary use as far as the code shows, and neither was run.
+
+docs/09: changes nothing in the document; the protocol's own rule gets the exception that its section already supposes, as the human approved with ADV-2027-01-01-20. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
